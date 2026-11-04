@@ -8,6 +8,9 @@ export default function SceneryHeroTestPage() {
   // Layer visibility controls
   const [showSun, setShowSun] = useState(true);
   const [sunMode, setSunMode] = useState<"luminous" | "black">("luminous");
+  const [sunXPercent, setSunXPercent] = useState<number>(65); // Default to marked circle center (65% X)
+  const [sunYPercent, setSunYPercent] = useState<number>(48); // Default to marked circle center (48% Y)
+  const [sunScale, setSunScale] = useState<number>(310);
   const [showBirds, setShowBirds] = useState(true);
   const [showMountains, setShowMountains] = useState(true);
   const [showRiver, setShowRiver] = useState(true);
@@ -153,6 +156,58 @@ export default function SceneryHeroTestPage() {
               </button>
             </div>
 
+            {/* Sun Calibration Sliders (Direct Positioning) */}
+            {showSun && (
+              <div className="p-2 bg-white/5 border border-white/10 rounded space-y-1.5 text-[10px]">
+                <div className="flex justify-between text-white/60">
+                  <span>Sun X (Horizontal):</span>
+                  <span className="text-[#00F0FF] font-bold">{sunXPercent}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="40"
+                  max="85"
+                  value={sunXPercent}
+                  onChange={(e) => setSunXPercent(Number(e.target.value))}
+                  className="w-full accent-[#00F0FF] h-1 bg-white/20 rounded cursor-pointer"
+                />
+                <div className="flex justify-between text-white/60">
+                  <span>Sun Y (Vertical):</span>
+                  <span className="text-[#00F0FF] font-bold">{sunYPercent}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="20"
+                  max="70"
+                  value={sunYPercent}
+                  onChange={(e) => setSunYPercent(Number(e.target.value))}
+                  className="w-full accent-[#00F0FF] h-1 bg-white/20 rounded cursor-pointer"
+                />
+                <div className="flex justify-between text-white/60">
+                  <span>Sun Scale:</span>
+                  <span className="text-[#00F0FF] font-bold">{sunScale}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="180"
+                  max="450"
+                  value={sunScale}
+                  onChange={(e) => setSunScale(Number(e.target.value))}
+                  className="w-full accent-[#00F0FF] h-1 bg-white/20 rounded cursor-pointer"
+                />
+                <button
+                  onClick={() => {
+                    setSunXPercent(65);
+                    setSunYPercent(48);
+                    setSunScale(310);
+                  }}
+                  className="w-full mt-1 py-0.5 text-[9px] text-[#00F0FF] border border-[#00F0FF]/30 hover:bg-[#00F0FF]/10 rounded uppercase"
+                >
+                  Reset to Marked Circle (65%, 48%)
+                </button>
+              </div>
+            )}
+
             {/* Plane 1: Birds */}
             <label className="flex items-center justify-between text-white/80 hover:text-white cursor-pointer select-none">
               <span>Plane 1: Soaring Birds</span>
@@ -251,27 +306,38 @@ export default function SceneryHeroTestPage() {
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 0 (CELESTIAL): Sun with Wispy Clouds                     */}
-        {/* Placed directly behind the main mountain summit peak (53%-54% X)*/}
+        {/* Positioned behind the mountain right shoulder (Circle: 65% X, 48% Y) */}
+        {/* Rendered at z-5 strictly behind Plane 2 Mountains (z-10)      */}
         {/* ------------------------------------------------------------ */}
         {showSun && (
           <div
-            className="absolute top-[12%] sm:top-[14%] md:top-[16%] left-[52%] sm:left-[53%] md:left-[54%] -translate-x-1/2 pointer-events-none will-change-transform z-5 flex items-center justify-center"
+            className="absolute pointer-events-none will-change-transform z-5 flex items-center justify-center"
             style={{
-              transform: `translate3d(calc(-50% + ${sunX}px), ${sunY}px, 0)`,
+              left: `${sunXPercent}%`,
+              top: `${sunYPercent}%`,
+              transform: `translate3d(calc(-50% + ${sunX}px), calc(-50% + ${sunY}px), 0)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
             }}
           >
             {/* Ambient Sun Corona Glow */}
             <div
-              className={`absolute w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full blur-3xl pointer-events-none ${
+              className={`absolute rounded-full blur-3xl pointer-events-none ${
                 sunMode === "luminous" ? "bg-white/15" : "bg-[#00F0FF]/10"
               }`}
+              style={{
+                width: `${sunScale * 1.15}px`,
+                height: `${sunScale * 1.15}px`,
+              }}
             />
 
             <img
               src={sunMode === "luminous" ? "/hero/sun_luminous.png" : "/hero/sun.png"}
               alt="Sun with Wispy Cloud Streaks"
-              className={`w-[260px] sm:w-[340px] md:w-[410px] max-w-[440px] h-auto object-contain filter ${
+              style={{
+                width: `${sunScale}px`,
+                maxWidth: `${sunScale}px`,
+              }}
+              className={`h-auto object-contain filter ${
                 sunMode === "luminous"
                   ? "drop-shadow(0 0 45px rgba(255,255,255,0.45)) opacity-95"
                   : "drop-shadow(0 0 30px rgba(0,240,255,0.25)) opacity-90"
@@ -281,22 +347,25 @@ export default function SceneryHeroTestPage() {
         )}
 
         {/* ------------------------------------------------------------ */}
-        {/* PLANE 1 (AVIAN): Soaring Birds Flock (Upper-Right Sky)       */}
-        {/* Placed to the right of mountain peak (68%-72% X), scaled down*/}
+        {/* PLANE 1 (AVIAN): Soaring Birds Flock (Upper-Right Box)       */}
+        {/* Positioned in the upper-right sky box (68% X, 17% Y)         */}
+        {/* Clean asset with 0 gradients and compact realistic scale     */}
         {/* ------------------------------------------------------------ */}
         {showBirds && (
           <div
-            className="absolute top-[12%] sm:top-[14%] md:top-[16%] left-[68%] sm:left-[71%] md:left-[73%] -translate-x-1/2 pointer-events-none will-change-transform z-8 flex items-center justify-center"
+            className="absolute pointer-events-none will-change-transform z-8 flex items-center justify-center"
             style={{
-              transform: `translate3d(calc(-50% + ${birdsX}px), ${birdsY}px, 0)`,
+              left: "68%",
+              top: "17%",
+              transform: `translate3d(calc(-50% + ${birdsX}px), calc(-50% + ${birdsY}px), 0)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
             }}
           >
             <div className="animate-bird-glide w-full flex justify-center">
               <img
-                src="/hero/birds_dusk_exact.png"
+                src="/hero/birds.png"
                 alt="Flock of Soaring Black Birds"
-                className="w-[150px] sm:w-[200px] md:w-[250px] max-w-[280px] h-auto object-contain filter drop-shadow(0 4px 10px rgba(0,0,0,0.85)) opacity-95"
+                className="w-[180px] sm:w-[230px] md:w-[270px] max-w-[300px] h-auto object-contain filter drop-shadow(0 4px 10px rgba(0,0,0,0.85)) opacity-95"
               />
             </div>
           </div>
@@ -349,12 +418,21 @@ export default function SceneryHeroTestPage() {
           </h1>
 
           {/* Primary Tagline */}
-          <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-[#888888] mt-2 sm:mt-3 leading-none drop-shadow-[0_10px_20px_rgba(0,0,0,0.9)]">
-            BE VAGUE.
+          <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight mt-2 sm:mt-3 leading-none drop-shadow-[0_10px_25px_rgba(0,0,0,0.95)]">
+            <span className="text-white">BE </span>
+            <span className="text-[#00F0FF] drop-shadow-[0_0_30px_rgba(0,240,255,0.65)]">VAGUE.</span>
           </p>
 
           {/* Supporting Tagline */}
-          <p className="font-mono text-xs sm:text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-4 sm:mt-6 font-medium drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)]">
+          <p
+            className="font-mono text-xs sm:text-sm md:text-base tracking-[0.3em] uppercase mt-4 sm:mt-6 font-bold text-black select-none"
+            style={{
+              WebkitTextStroke: "1px #ffffff",
+              paintOrder: "stroke fill",
+              textShadow:
+                "-1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff, 0px -1px 0 #ffffff, 0px 1px 0 #ffffff, -1px 0px 0 #ffffff, 1px 0px 0 #ffffff",
+            }}
+          >
             THE WORLD IS YOUR UNFINISHED MAP.
           </p>
         </div>
