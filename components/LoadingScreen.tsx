@@ -55,11 +55,6 @@ export default function LoadingScreen({
       {/* Background Matrix Grid */}
       <div className="absolute inset-0 bg-radar-grid opacity-25 pointer-events-none" />
 
-      {/* Shockwave Radial Wave (Fires upon impact) */}
-      {phase !== "converging" && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full border-2 border-[#00F0FF] shockwave-ring pointer-events-none" />
-      )}
-
       {/* Main Vector Convergence Chamber */}
       <div
         className={`relative w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] flex items-center justify-center ${
