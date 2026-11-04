@@ -17,6 +17,7 @@ export default function SceneryHeroTestPage() {
   const [showTrees, setShowTrees] = useState(true);
   const [sandwichMode, setSandwichMode] = useState(true); // Logo behind trees vs in front of all
   const [motionIntensity, setMotionIntensity] = useState<number>(1.0); // 0 (Off), 0.5 (Subtle), 1.0 (Standard), 1.8 (Dramatic)
+  const [brandUIStyle, setBrandUIStyle] = useState<"glass" | "vignette" | "none">("glass");
   const [showControls, setShowControls] = useState(true);
 
   // Smooth mouse coordinates with linear interpolation
@@ -254,7 +255,7 @@ export default function SceneryHeroTestPage() {
           </div>
 
           {/* Depth Mode: Sandwich vs Front */}
-          <div className="pt-2 mb-4 border-t border-white/10">
+          <div className="pt-2 mb-3 border-t border-white/10">
             <span className="text-white/50 text-[10px] uppercase block mb-1.5">
               Brand Depth Placement
             </span>
@@ -270,6 +271,32 @@ export default function SceneryHeroTestPage() {
                 ? "★ Sandwich Mode (Behind Trees)"
                 : "Standard Overlay (In Front)"}
             </button>
+          </div>
+
+          {/* Brand Background Separation UI Style */}
+          <div className="pt-2 mb-4 border-t border-white/10">
+            <span className="text-white/50 text-[10px] uppercase block mb-1.5">
+              Brand Background Separation
+            </span>
+            <div className="grid grid-cols-3 gap-1">
+              {[
+                { id: "glass", label: "Glass" },
+                { id: "vignette", label: "Vignette" },
+                { id: "none", label: "None" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setBrandUIStyle(item.id as "glass" | "vignette" | "none")}
+                  className={`py-1 text-[10px] rounded border transition-colors ${
+                    brandUIStyle === item.id
+                      ? "bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF] font-bold"
+                      : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Motion Intensity Knobs */}
@@ -402,39 +429,67 @@ export default function SceneryHeroTestPage() {
             transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
           }}
         >
-          {/* Centered Master Emblem */}
-          <div className="w-[170px] h-[170px] sm:w-[210px] sm:h-[210px] md:w-[240px] md:h-[240px] mb-4 sm:mb-6 flex justify-center items-center mx-auto filter drop-shadow(0 0 35px rgba(0,240,255,0.35))">
-            <VeghEmblem
-              size={240}
-              className="w-full h-full max-w-[240px] max-h-[240px]"
-              isIgnited={true}
-              interactive={true}
-            />
+          {/* Subtle Brand Background Separation UI Card / Frame */}
+          <div className="relative flex flex-col items-center px-6 py-5 sm:px-12 sm:py-7">
+            {/* Style: Glass Frame with Micro Corner Accents */}
+            {brandUIStyle === "glass" && (
+              <>
+                <div className="absolute inset-0 rounded-2xl bg-black/40 backdrop-blur-[5px] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.9)] pointer-events-none -z-10" />
+                {/* Minimalist Micro Corner Accents */}
+                <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[#00F0FF]/40 pointer-events-none" />
+                <div className="absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[#00F0FF]/40 pointer-events-none" />
+                <div className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[#00F0FF]/40 pointer-events-none" />
+                <div className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[#00F0FF]/40 pointer-events-none" />
+              </>
+            )}
+
+            {/* Style: Atmospheric Vignette */}
+            {brandUIStyle === "vignette" && (
+              <div className="absolute inset-0 -inset-x-12 rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.75)_0%,_rgba(0,0,0,0.3)_50%,_transparent_75%)] blur-2xl pointer-events-none -z-10" />
+            )}
+
+            {/* Centered Master Emblem (Natural Contrast, No Intense Aura) */}
+            <div className="w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] md:w-[220px] md:h-[220px] mb-3 sm:mb-5 flex justify-center items-center mx-auto filter drop-shadow(0 4px 18px rgba(0,0,0,0.9))">
+              <VeghEmblem
+                size={220}
+                className="w-full h-full max-w-[220px] max-h-[220px]"
+                isIgnited={true}
+                interactive={true}
+              />
+            </div>
+
+            {/* App Title with Subtle Metallic Highlight Gradient */}
+            <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[10.5rem] font-black font-display uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-[#f0f0f0] to-[#8c8c8c] leading-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.95)]">
+              VEGH
+            </h1>
+
+            {/* Primary Tagline: Subtle White Gradient & Matching Subtle Cyan Gradient (Zero Heavy Glow) */}
+            <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight mt-2 sm:mt-3 leading-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-[#f0f0f0] to-[#9c9c9c]">
+                BE{" "}
+              </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-b from-[#8cf7ff] via-[#00F0FF] to-[#009bb0]">
+                VAGUE.
+              </span>
+            </p>
+
+            {/* Supporting Tagline Flanked by Minimalist Hairlines */}
+            <div className="flex items-center gap-2.5 sm:gap-4 mt-3 sm:mt-5 select-none">
+              <div className="w-5 sm:w-10 h-[1px] bg-gradient-to-r from-transparent to-white/40" />
+              <p
+                className="font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.3em] uppercase font-bold text-black"
+                style={{
+                  WebkitTextStroke: "1px #ffffff",
+                  paintOrder: "stroke fill",
+                  textShadow:
+                    "-1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff, 0px -1px 0 #ffffff, 0px 1px 0 #ffffff, -1px 0px 0 #ffffff, 1px 0px 0 #ffffff",
+                }}
+              >
+                THE WORLD IS YOUR UNFINISHED MAP.
+              </p>
+              <div className="w-5 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
+            </div>
           </div>
-
-          {/* App Title */}
-          <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[11rem] font-black font-display uppercase tracking-tight text-white leading-none drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]">
-            VEGH
-          </h1>
-
-          {/* Primary Tagline */}
-          <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight mt-2 sm:mt-3 leading-none drop-shadow-[0_10px_25px_rgba(0,0,0,0.95)]">
-            <span className="text-white">BE </span>
-            <span className="text-[#00F0FF] drop-shadow-[0_0_30px_rgba(0,240,255,0.65)]">VAGUE.</span>
-          </p>
-
-          {/* Supporting Tagline */}
-          <p
-            className="font-mono text-xs sm:text-sm md:text-base tracking-[0.3em] uppercase mt-4 sm:mt-6 font-bold text-black select-none"
-            style={{
-              WebkitTextStroke: "1px #ffffff",
-              paintOrder: "stroke fill",
-              textShadow:
-                "-1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff, 0px -1px 0 #ffffff, 0px 1px 0 #ffffff, -1px 0px 0 #ffffff, 1px 0px 0 #ffffff",
-            }}
-          >
-            THE WORLD IS YOUR UNFINISHED MAP.
-          </p>
         </div>
 
         {/* ------------------------------------------------------------ */}
