@@ -1,18 +1,17 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import HeroSection from "@/components/HeroSection";
+import AppShowcaseSection from "@/components/AppShowcaseSection";
 import MysterySection from "@/components/MysterySection";
 import ManifestoSection from "@/components/ManifestoSection";
 import EarlyAccessForm from "@/components/EarlyAccessForm";
 import Footer from "@/components/Footer";
+import Dock from "@/components/Dock";
 
 export default function Home() {
-  const mysteryRef = useRef<HTMLDivElement>(null);
-  const earlyAccessRef = useRef<HTMLDivElement>(null);
-
-  const scrollToMystery = () => {
-    const el = document.getElementById("mystery");
+  const scrollToShowcase = () => {
+    const el = document.getElementById("app-showcase");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
@@ -26,20 +25,23 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0B0F19] text-[#F4F6F8] flex flex-col relative selection:bg-[#00F0FF]/30 selection:text-[#00F0FF]">
-      {/* Act I & Act II: The Signal & The Hero Viewport */}
+    <main className="min-h-screen bg-black text-white flex flex-col relative selection:bg-white selection:text-black">
+      {/* Hero Section: Centered Emblem, Brand Name & Tagline */}
       <HeroSection
-        onExploreClick={scrollToMystery}
+        onExploreClick={scrollToShowcase}
         onEarlyAccessClick={scrollToEarlyAccess}
       />
+
+      {/* Section Below Hero: The Phone Showcase with Live App Launched Inside */}
+      <AppShowcaseSection />
 
       {/* Act III: The Mystery Section ("YOU KNOW THE GAME. YOU DON'T KNOW THE ARENA.") */}
       <MysterySection />
 
-      {/* Act IV: The Real-World Reveal & Act V: The Classified Trilogy (EXPLORE. COMPETE. MOVE.) */}
+      {/* Act IV & V: Velocity Over Virtual & Classified Directives */}
       <ManifestoSection />
 
-      {/* Act VI: The Early Access Experience ("THE FIRST MOVE IS YOURS.") */}
+      {/* Act VI: Early Access Protocol ("THE FIRST MOVE IS YOURS.") */}
       <EarlyAccessForm />
 
       {/* Act VII: The Stealth Transmission Footer */}

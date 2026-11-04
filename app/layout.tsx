@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0F19",
+  themeColor: "#000000",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -60,7 +60,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth selection:bg-[#00F0FF]/20 selection:text-[#00F0FF]">
+    <html lang="en" className="dark scroll-smooth selection:bg-white selection:text-black">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -69,7 +69,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#0B0F19] text-[#F4F6F8] antialiased overflow-x-hidden font-sans">
+      <body className="bg-black text-white antialiased overflow-x-hidden font-sans">
         {children}
       </body>
     </html>

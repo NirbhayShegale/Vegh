@@ -27,10 +27,10 @@ export default function MysterySection() {
     <section
       id="mystery"
       ref={sectionRef}
-      className="relative min-h-[90vh] w-full flex flex-col justify-center items-center px-6 md:px-16 py-28 bg-[#05080E] overflow-hidden border-t border-white/5"
+      className="relative min-h-[90vh] w-full flex flex-col justify-center items-center px-6 md:px-16 py-28 bg-black overflow-hidden border-t border-white/10 text-white"
     >
-      {/* Subtle GPS / Vector Contour Grid Background */}
-      <div className="absolute inset-0 opacity-20 pointer-events-none">
+      {/* Subtle Monochrome Vector Grid Background */}
+      <div className="absolute inset-0 opacity-15 pointer-events-none">
         <svg
           className="w-full h-full"
           xmlns="http://www.w3.org/2000/svg"
@@ -44,7 +44,7 @@ export default function MysterySection() {
               height="60"
               patternUnits="userSpaceOnUse"
             >
-              <circle cx="30" cy="30" r="0.8" fill="#00F0FF" />
+              <circle cx="30" cy="30" r="0.8" fill="#FFFFFF" />
               <path
                 d="M 60 0 L 0 0 0 60"
                 fill="none"
@@ -58,27 +58,27 @@ export default function MysterySection() {
       </div>
 
       {/* Floating Tactical Coordinate Markers */}
-      <div className="absolute top-12 left-8 md:left-16 font-mono text-[10px] text-[#777777] tracking-[0.25em] uppercase">
-        <p className="text-[#00F0FF]/60">// SECTOR: 0X-PHYSICAL</p>
+      <div className="absolute top-12 left-8 md:left-16 font-mono text-[10px] text-[#888888] tracking-[0.25em] uppercase">
+        <p className="text-white/60">// SECTOR: 0X-PHYSICAL</p>
         <p>ELEVATION: AMBIENT</p>
       </div>
 
-      <div className="absolute bottom-12 right-8 md:right-16 font-mono text-[10px] text-[#777777] tracking-[0.25em] uppercase text-right">
+      <div className="absolute bottom-12 right-8 md:right-16 font-mono text-[10px] text-[#888888] tracking-[0.25em] uppercase text-right">
         <p>FREQUENCY: 432 MHZ</p>
-        <p className="text-[#00F0FF]/60">// TRANSMISSION ENCRYPTED</p>
+        <p className="text-white/60">// TRANSMISSION ENCRYPTED</p>
       </div>
 
       {/* Narrative Typography Center */}
       <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
-        {/* Subtle Devanagari / Ancient Imprint Accent */}
-        <span className="font-mono text-xs tracking-[0.4em] text-[#00F0FF] uppercase mb-6 opacity-75">
+        {/* Subtle Accent */}
+        <span className="font-mono text-xs tracking-[0.4em] text-[#888888] uppercase mb-6">
           CHAPTER 01 // DISCOVERY
         </span>
 
-        <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold font-display uppercase tracking-tight text-[#777777] transition-all duration-1000 transform">
+        <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold font-display uppercase tracking-tight text-white transition-all duration-1000 transform">
           <span className="block text-white/90 mb-3">YOU KNOW THE GAME.</span>
           <span
-            className={`block text-transparent bg-clip-text bg-gradient-to-r from-[#00F0FF] via-[#F4F6F8] to-[#00F0FF] transition-all duration-1000 delay-300 ${
+            className={`block text-white transition-all duration-1000 delay-300 ${
               inView
                 ? "opacity-100 translate-y-0"
                 : "opacity-20 translate-y-4"
@@ -89,17 +89,17 @@ export default function MysterySection() {
         </h2>
 
         {/* Narrative Divider Beam */}
-        <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#00F0FF] to-transparent my-10" />
+        <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent my-10" />
 
         {/* Supporting Copy */}
         <div className="space-y-4 max-w-xl text-center">
-          <p className="text-base sm:text-lg md:text-xl text-[#F4F6F8]/80 font-normal leading-relaxed">
+          <p className="text-base sm:text-lg md:text-xl text-white/80 font-normal leading-relaxed">
             The next competition won’t stay behind a glowing glass screen.
           </p>
-          <p className="font-mono text-sm sm:text-base text-[#00F0FF] tracking-widest uppercase">
+          <p className="font-mono text-sm sm:text-base text-white tracking-widest uppercase font-medium">
             It is already out there. In every corridor, every street, every sprint.
           </p>
-          <p className="text-xs sm:text-sm text-[#777777] tracking-wider uppercase font-mono pt-4">
+          <p className="text-xs sm:text-sm text-[#888888] tracking-wider uppercase font-mono pt-4">
             NO SIMULATION. NO RESPAWN. PURE VELOCITY.
           </p>
         </div>

@@ -1,23 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0f19;
-  --foreground: #f4f6f8;
-  --obsidian: #0b0f19;
-  --obsidian-void: #05080e;
-  --neon-cyan: #00f0ff;
-  --solar-orange: #ff5500;
-  --titanium: #f4f6f8;
-  --stealth-gray: #777777;
+  --background: #000000;
+  --foreground: #ffffff;
+  --obsidian: #000000;
+  --titanium: #ffffff;
+  --stealth-gray: #888888;
 }
 
 @theme {
-  --color-obsidian: #0b0f19;
-  --color-obsidian-void: #05080e;
-  --color-neon-cyan: #00f0ff;
-  --color-solar-orange: #ff5500;
-  --color-titanium: #f4f6f8;
-  --color-stealth: #777777;
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+  --color-obsidian: #000000;
+  --color-titanium: #ffffff;
+  --color-stealth: #888888;
   
   --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -25,21 +21,21 @@
 }
 
 html {
-  background-color: #0b0f19;
-  color: #f4f6f8;
+  background-color: #000000;
+  color: #ffffff;
   color-scheme: dark;
 }
 
 body {
-  background-color: #0b0f19;
-  color: #f4f6f8;
+  background-color: #000000;
+  color: #ffffff;
   font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
-/* Subtle background noise texture */
-.bg-noise {
-  background-image: radial-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 0);
+/* Subtle monochrome dot texture */
+.bg-grid-mono {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
   background-size: 32px 32px;
 }
 
@@ -47,55 +43,11 @@ body {
   background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size: 56px 56px;
 }
 
-/* Custom glow utility */
-.glow-cyan {
-  filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.65)) drop-shadow(0 0 35px rgba(0, 240, 255, 0.3));
-}
-
-.glow-cyan-sm {
-  filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.5));
-}
-
-.glow-orange {
-  filter: drop-shadow(0 0 14px rgba(255, 85, 0, 0.65));
-}
-
-/* Kinetic Keyframe Animations */
-@keyframes signalPulse {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-}
-
-@keyframes radarWave {
-  0% {
-    transform: scale(0.7);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(1000%);
-  }
-}
-
-@keyframes laserSweep {
+/* Monochrome hairline sweep */
+@keyframes monoSweep {
   0% {
     transform: translateX(-100%);
   }
@@ -104,16 +56,8 @@ body {
   }
 }
 
-.animate-signal-pulse {
-  animation: signalPulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.animate-radar-wave {
-  animation: radarWave 3s cubic-bezier(0.1, 0.7, 0.1, 1) infinite;
-}
-
-.animate-laser-sweep {
-  animation: laserSweep 2.5s ease-in-out infinite;
+.animate-mono-sweep {
+  animation: monoSweep 3s ease-in-out infinite;
 }
 
 /* Smooth reduced motion */
