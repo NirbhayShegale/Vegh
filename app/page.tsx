@@ -46,6 +46,9 @@ export default function Home() {
 
       {/* Act VII: The Stealth Transmission Footer */}
       <Footer />
+
+      {/* Floating Tactical Stealth Dock Navigation Subsystem */}
+      <Dock />
     </main>
   );
 }
