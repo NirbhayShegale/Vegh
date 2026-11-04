@@ -74,6 +74,9 @@ export default function VeghEmblem({
       style={{
         width: typeof size === "number" ? `${size}px` : size,
         height: typeof size === "number" ? `${size}px` : size,
+        maxWidth: "100%",
+        maxHeight: "100%",
+        aspectRatio: "1 / 1",
         perspective: "1000px",
       }}
       aria-label="VEGH Emblem"

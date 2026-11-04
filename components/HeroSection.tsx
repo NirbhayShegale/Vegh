@@ -19,7 +19,15 @@ export default function HeroSection({
 
       {/* Large Ambient Watermark Logo on the Left Edge (Sketched by User) */}
       <div
-        className="absolute -left-32 sm:-left-44 md:-left-60 lg:-left-82 top-2/2 -translate-y-1/2 w-[700px] sm:w-[900px] md:w-[1150px] lg:w-[1380px] h-[700px] sm:h-[900px] md:h-[1150px] lg:h-[1380px] pointer-events-none select-none opacity-[0.05] z-0"
+        className="absolute pointer-events-none select-none z-0"
+        style={{
+          left: "-250px",
+          top: "50%",
+          transform: "translateY(-50%)",
+          width: "1200px",
+          height: "1200px",
+          opacity: 0.05,
+        }}
         aria-hidden="true"
       >
         <svg
@@ -121,10 +129,10 @@ export default function HeroSection({
       {/* Hero Center: Emblem, Brand Name & Tagline */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-auto py-12 max-w-4xl mx-auto">
         {/* Prominent Centered Emblem */}
-        <div className="mb-8 sm:mb-10 flex justify-center items-center">
+        <div className="w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] md:w-[260px] md:h-[260px] mb-6 sm:mb-8 flex justify-center items-center mx-auto">
           <VeghEmblem
-            className="w-[200px] h-[200px] sm:w-[260px] sm:h-[260px] md:w-[300px] md:h-[300px]"
-            size="100%"
+            size={260}
+            className="w-full h-full max-w-[260px] max-h-[260px]"
             isIgnited={true}
             interactive={true}
           />
