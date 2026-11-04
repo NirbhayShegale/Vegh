@@ -29,20 +29,18 @@
   z-index: 9999;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(255, 255, 255, 0.1);
   pointer-events: auto;
+  height: 52px;
+  will-change: width, transform;
+  /* Ultra-smooth GPU width transition with cubic bezier */
   transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-              max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-              padding 0.32s cubic-bezier(0.16, 1, 0.3, 1),
               border-color 0.25s ease,
               box-shadow 0.25s ease;
-  overflow: hidden;
 }
 
-/* Collapsed State: Single compact hub trigger ("all at one place") */
+/* Collapsed State: Exactly 52px wide circle, overflow clipped to circle shape */
 .dock-panel.collapsed {
-  width: 50px;
-  height: 50px;
-  padding: 0;
-  cursor: pointer;
+  width: 52px;
+  overflow: hidden;
   border-color: rgba(255, 255, 255, 0.25);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0, 240, 255, 0.15);
 }
@@ -53,44 +51,57 @@
   transform: translateY(-2px);
 }
 
-/* Expanded State: Full horizontal 5-item dock */
+/* Expanded State: 284px wide capsule with overflow VISIBLE so elements pop OUTSIDE of it */
 .dock-panel.expanded {
-  width: auto;
-  max-width: 480px;
-  height: auto;
-  padding: 0.4rem 0.6rem;
-  gap: 0.5rem;
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 25px rgba(0, 240, 255, 0.16);
+  width: 284px;
+  overflow: visible; /* Allows elements & tooltips to pop out of the background pill */
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 25px rgba(0, 240, 255, 0.18);
 }
 
+/* Launcher button */
 .dock-launcher {
-  width: 50px;
-  height: 50px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  color: #ffffff;
-  transition: transform 0.2s ease;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  outline: none;
+  z-index: 2;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dock-launcher svg {
+.dock-panel.collapsed .dock-launcher {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1) rotate(0deg);
+}
+
+.dock-panel.expanded .dock-launcher {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.4) rotate(90deg);
+}
+
+.dock-launcher-radar {
   width: 22px;
   height: 22px;
-  transition: transform 0.25s ease, color 0.25s ease;
-}
-
-.dock-panel.collapsed:hover .dock-launcher svg {
-  transform: rotate(90deg) scale(1.08);
+  display: block;
 }
 
 .dock-launcher-beacon {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 6px;
-  height: 6px;
+  top: 11px;
+  right: 11px;
+  width: 5px;
+  height: 5px;
   border-radius: 9999px;
   background-color: #00f0ff;
   box-shadow: 0 0 8px #00f0ff;
@@ -103,33 +114,40 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.4;
+    opacity: 0.3;
     transform: scale(0.8);
   }
 }
 
+/* Dock items list: visible overflow so items pop outside freely */
 .dock-items {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0 0.2rem;
-  opacity: 1;
-  animation: dockItemsFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  gap: 8px;
+  width: 284px;
+  height: 52px;
+  padding: 0 10px;
+  overflow: visible;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes dockItemsFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.dock-panel.collapsed .dock-items {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.7) translateY(4px);
+}
+
+.dock-panel.expanded .dock-items {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1) translateY(0);
 }
 
 .dock-item {
+  width: 44px;
+  height: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -139,27 +157,35 @@
   border-radius: 9999px;
   background: transparent;
   outline: none;
+  border: none;
+  padding: 0;
   user-select: none;
   touch-action: manipulation;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: center bottom;
+  overflow: visible;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dock-item:hover,
+.dock-item:focus-visible {
+  z-index: 25;
 }
 
 .dock-icon {
-  width: 100%;
-  height: 100%;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   border-radius: 9999px;
   background: rgba(22, 27, 38, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Explicit SVG styling inside dock icon circles */
 .dock-icon svg {
   width: 20px;
   height: 20px;
@@ -167,16 +193,14 @@
   stroke-width: 2;
   fill: none;
   display: block;
-  transition: all 0.2s ease;
+  transition: stroke 0.2s ease, filter 0.2s ease;
 }
 
 .dock-item:hover .dock-icon,
 .dock-item:focus-visible .dock-icon {
-  color: #ffffff;
   background: rgba(30, 38, 56, 0.98);
-  border-color: rgba(0, 240, 255, 0.65);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
-  transform: translateY(-2px);
+  border-color: rgba(0, 240, 255, 0.7);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 24px rgba(0, 240, 255, 0.45);
 }
 
 .dock-item:hover .dock-icon svg,
@@ -193,7 +217,6 @@
 
 .dock-item:active .dock-icon {
   transform: scale(0.92);
-  background: rgba(0, 240, 255, 0.18);
 }
 
 .dock-dot {
@@ -206,14 +229,12 @@
   border-radius: 9999px;
   background-color: #00f0ff;
   opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease;
   box-shadow: 0 0 8px #00f0ff;
 }
 
-.dock-item:hover .dock-dot,
 .dock-item.active .dock-dot {
   opacity: 1;
-  transform: translateX(-50%) translateY(1px);
 }
 
 .dock-label {
@@ -263,23 +284,8 @@
   border-top: 4px solid rgba(0, 240, 255, 0.35);
 }
 
-/* Mobile Adjustments */
 @media (max-width: 640px) {
   .dock-outer {
     bottom: 0.75rem;
-  }
-  
-  .dock-panel.expanded {
-    padding: 0.3rem 0.45rem;
-    gap: 0.25rem;
-  }
-
-  .dock-items {
-    gap: 0.25rem;
-  }
-
-  .dock-label {
-    font-size: 0.55rem;
-    padding: 0.25rem 0.45rem;
   }
 }

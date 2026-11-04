@@ -14,23 +14,13 @@ export interface DockItemData {
 interface DockProps {
   items?: DockItemData[];
   className?: string;
-  baseItemSize?: number;
-  magnification?: number;
-  distance?: number;
 }
 
-export default function Dock({
-  items: userItems,
-  className = "",
-  baseItemSize = 44,
-  magnification = 60,
-  distance = 130,
-}: DockProps) {
+export default function Dock({ items: userItems, className = "" }: DockProps) {
   const [mouseX, setMouseX] = useState<number | null>(null);
   const [activeItem, setActiveItem] = useState<string>("origin");
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const collapseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const collapseTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const scrollToTarget = useCallback((target: string | number) => {
     const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
@@ -55,7 +45,6 @@ export default function Dock({
       },
       icon: (
         <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
-          {/* VEGH Crest Arrow */}
           <path d="M12 4v13M5 10l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="12" cy="20" r="1.5" fill="currentColor" />
         </svg>
@@ -70,7 +59,6 @@ export default function Dock({
       },
       icon: (
         <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
-          {/* Smartphone device */}
           <rect x="6" y="2" width="12" height="20" rx="3" strokeLinecap="round" strokeLinejoin="round" />
           <line x1="10" y1="5" x2="14" y2="5" strokeLinecap="round" />
           <circle cx="12" cy="18" r="1.2" fill="currentColor" />
@@ -86,7 +74,6 @@ export default function Dock({
       },
       icon: (
         <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
-          {/* Compass / Tactical Radar */}
           <circle cx="12" cy="12" r="9" strokeLinecap="round" />
           <path d="m14.5 9.5-5 2 2 5 3-7z" fill="currentColor" strokeLinejoin="round" />
         </svg>
@@ -101,7 +88,6 @@ export default function Dock({
       },
       icon: (
         <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
-          {/* Kinetic Speed Impulse */}
           <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
       ),
@@ -115,7 +101,6 @@ export default function Dock({
       },
       icon: (
         <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
-          {/* Target Reticle Lock */}
           <circle cx="12" cy="12" r="8" />
           <circle cx="12" cy="12" r="2.5" fill="currentColor" />
           <line x1="12" y1="2" x2="12" y2="5" strokeLinecap="round" />
@@ -130,25 +115,28 @@ export default function Dock({
   const items = userItems || defaultItems;
 
   const handleMouseEnter = () => {
-    if (collapseTimeoutRef.current) {
-      clearTimeout(collapseTimeoutRef.current);
-      collapseTimeoutRef.current = null;
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
     }
     setIsExpanded(true);
   };
 
   const handleMouseLeave = () => {
     setMouseX(null);
-    collapseTimeoutRef.current = setTimeout(() => {
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+    }
+    collapseTimerRef.current = setTimeout(() => {
       setIsExpanded(false);
-    }, 280);
+    }, 240);
   };
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     setMouseX(e.clientX);
   }, []);
 
-  const handleTriggerClick = () => {
+  const handleLauncherClick = () => {
     setIsExpanded((prev) => !prev);
   };
 
@@ -181,8 +169,8 @@ export default function Dock({
 
   useEffect(() => {
     return () => {
-      if (collapseTimeoutRef.current) {
-        clearTimeout(collapseTimeoutRef.current);
+      if (collapseTimerRef.current) {
+        clearTimeout(collapseTimerRef.current);
       }
     };
   }, []);
@@ -190,53 +178,50 @@ export default function Dock({
   return (
     <nav className="dock-outer" aria-label="Tactical Navigation Subsystem">
       <div
-        ref={panelRef}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onMouseMove={handleMouseMove}
-        onClick={!isExpanded ? handleTriggerClick : undefined}
         className={`dock-panel ${isExpanded ? "expanded" : "collapsed"} ${className}`}
         role="toolbar"
         aria-expanded={isExpanded}
       >
-        {!isExpanded ? (
-          /* Collapsed trigger: compact tactical radar launcher ("all at one place") */
-          <div className="dock-launcher" title="EXPAND NAVIGATION">
-            <svg
-              viewBox="0 0 24 24"
-              className="text-[#00F0FF]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              {/* Outer Tactical Radar Ring */}
-              <circle cx="12" cy="12" r="8.5" stroke="#00F0FF" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
-              {/* Core reticle dot */}
-              <circle cx="12" cy="12" r="2.5" fill="#00F0FF" />
-              {/* Corner crosshairs */}
-              <line x1="12" y1="1" x2="12" y2="4" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="12" y1="20" x2="12" y2="23" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="1" y1="12" x2="4" y2="12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="20" y1="12" x2="23" y2="12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-            <span className="dock-launcher-beacon" />
-          </div>
-        ) : (
-          /* Expanded state: Full 5 action circles with magnification & tooltips */
-          <div className="dock-items">
-            {items.map((item) => (
-              <DockItemComponent
-                key={item.id}
-                item={item}
-                mouseX={mouseX}
-                isActive={activeItem === item.id}
-                baseItemSize={baseItemSize}
-                magnification={magnification}
-                distance={distance}
-              />
-            ))}
-          </div>
-        )}
+        {/* Launcher icon: permanently mounted, smoothly cross-fades & scales */}
+        <button
+          type="button"
+          onClick={handleLauncherClick}
+          className="dock-launcher"
+          aria-label={isExpanded ? "Collapse Navigation" : "Expand Navigation"}
+          tabIndex={isExpanded ? -1 : 0}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="dock-launcher-radar"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="12" cy="12" r="8.5" stroke="#00F0FF" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
+            <circle cx="12" cy="12" r="2.5" fill="#00F0FF" />
+            <line x1="12" y1="1" x2="12" y2="4" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="12" y1="20" x2="12" y2="23" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="1" y1="12" x2="4" y2="12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="20" y1="12" x2="23" y2="12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <span className="dock-launcher-beacon" />
+        </button>
+
+        {/* Action Items: permanently mounted, hardware-accelerated scale & opacity */}
+        <div className="dock-items" aria-hidden={!isExpanded}>
+          {items.map((item) => (
+            <DockItemComponent
+              key={item.id}
+              item={item}
+              mouseX={isExpanded ? mouseX : null}
+              isActive={activeItem === item.id}
+              isParentExpanded={isExpanded}
+            />
+          ))}
+        </div>
       </div>
     </nav>
   );
@@ -246,54 +231,63 @@ interface DockItemComponentProps {
   item: DockItemData;
   mouseX: number | null;
   isActive: boolean;
-  baseItemSize: number;
-  magnification: number;
-  distance: number;
+  isParentExpanded: boolean;
 }
 
 function DockItemComponent({
   item,
   mouseX,
   isActive,
-  baseItemSize,
-  magnification,
-  distance,
+  isParentExpanded,
 }: DockItemComponentProps) {
   const itemRef = useRef<HTMLButtonElement | null>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Compute magnification smoothly from mouse distance
-  let computedSize = baseItemSize;
-  if (mouseX !== null && itemRef.current) {
+  // Compute smooth GPU scale magnification & dramatic pop-out outside the background panel
+  let scale = 1;
+  let translateY = 0;
+  if (mouseX !== null && itemRef.current && isParentExpanded) {
     const rect = itemRef.current.getBoundingClientRect();
     const itemCenterX = rect.left + rect.width / 2;
     const dist = Math.abs(mouseX - itemCenterX);
-    if (dist < distance) {
-      const factor = Math.cos((dist / distance) * (Math.PI / 2));
-      computedSize = baseItemSize + (magnification - baseItemSize) * factor;
+    const maxDist = 130;
+    if (dist < maxDist) {
+      const factor = Math.cos((dist / maxDist) * (Math.PI / 2));
+      // Dramatic pop-out: scales up to 1.38x and pops UP outside the background element
+      scale = 1 + 0.38 * factor;
+      translateY = -18 * factor;
     }
+  } else if (isHovered && isParentExpanded) {
+    scale = 1.38;
+    translateY = -18;
   }
 
   return (
     <button
       ref={itemRef}
       type="button"
-      onClick={item.onClick}
-      onMouseEnter={() => setIsHovered(true)}
+      onClick={() => {
+        item.onClick();
+        setIsHovered(false);
+      }}
+      onMouseEnter={() => isParentExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsHovered(true)}
+      onFocus={() => isParentExpanded && setIsHovered(true)}
       onBlur={() => setIsHovered(false)}
       className={`dock-item ${isActive ? "active" : ""}`}
       style={{
-        width: `${computedSize}px`,
-        height: `${computedSize}px`,
+        transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
+        zIndex: isHovered || translateY < -2 ? 30 : 1,
       }}
+      tabIndex={isParentExpanded ? 0 : -1}
       aria-label={item.label}
     >
       <div className="dock-icon">{item.icon}</div>
       <div className="dock-dot" />
 
-      {isHovered && <div className="dock-label">{item.label}</div>}
+      {isHovered && isParentExpanded && (
+        <div className="dock-label">{item.label}</div>
+      )}
     </button>
   );
 }
