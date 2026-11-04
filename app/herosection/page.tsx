@@ -465,10 +465,11 @@ export default function SceneryHeroTestPage() {
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 2 (BACK): Misty Layered Mountain Peaks (100% OPAQUE)   */}
+        {/* Responsive: Height-scaled & peak-centered on mobile (< md)    */}
         {/* ------------------------------------------------------------ */}
         {showMountains && (
           <div
-            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-10 flex items-end justify-center"
+            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-10 flex items-end justify-center overflow-hidden h-[48vh] sm:h-[55vh] md:h-auto"
             style={{
               transform: `translate3d(${mountainX}px, ${mountainY}px, 0) scale(1.04)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
@@ -477,7 +478,7 @@ export default function SceneryHeroTestPage() {
             <img
               src="/hero/mountains.png"
               alt="Misty Layered Mountain Peaks"
-              className="w-full max-w-[2400px] h-auto max-h-[75vh] object-contain object-bottom filter contrast-110 drop-shadow(0 0 40px rgba(0,0,0,0.8)) opacity-100"
+              className="h-full w-auto min-w-[1200px] sm:min-w-[1600px] md:w-full md:max-w-[2400px] md:max-h-[75vh] max-w-none object-cover object-bottom relative left-1/2 -translate-x-[54%] md:left-0 md:translate-x-0 filter contrast-110 drop-shadow(0 0 40px rgba(0,0,0,0.8)) opacity-100"
             />
           </div>
         )}
@@ -486,7 +487,7 @@ export default function SceneryHeroTestPage() {
         {/* BRAND IDENTITY (CAN BE SANDWICHED OR OVERLAYED)             */}
         {/* ------------------------------------------------------------ */}
         <div
-          className={`absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none will-change-transform ${
+          className={`absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none will-change-transform -translate-y-6 sm:-translate-y-2 md:translate-y-0 ${
             sandwichMode ? "z-25" : "z-40"
           }`}
           style={{
@@ -495,7 +496,7 @@ export default function SceneryHeroTestPage() {
           }}
         >
           {/* Subtle Brand Background Separation UI Card / Frame */}
-          <div className="relative flex flex-col items-center px-6 py-5 sm:px-12 sm:py-7">
+          <div className="relative flex flex-col items-center px-4 py-3 sm:px-8 sm:py-5 md:px-12 md:py-7">
             {/* Style: Glass Frame with Micro Corner Accents */}
             {brandUIStyle === "glass" && (
               <>
@@ -514,7 +515,7 @@ export default function SceneryHeroTestPage() {
             )}
 
             {/* Centered Master Emblem (Natural Contrast, No Intense Aura) */}
-            <div className="w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] md:w-[220px] md:h-[220px] mb-3 sm:mb-5 flex justify-center items-center mx-auto filter drop-shadow(0 4px 18px rgba(0,0,0,0.9))">
+            <div className="w-[115px] h-[115px] sm:w-[160px] sm:h-[160px] md:w-[220px] md:h-[220px] mb-2 sm:mb-3 md:mb-5 flex justify-center items-center mx-auto filter drop-shadow(0 4px 18px rgba(0,0,0,0.9))">
               <VeghEmblem
                 size={220}
                 className="w-full h-full max-w-[220px] max-h-[220px]"
@@ -524,12 +525,12 @@ export default function SceneryHeroTestPage() {
             </div>
 
             {/* App Title with Subtle Metallic Highlight Gradient */}
-            <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[10.5rem] font-black font-display uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-[#f0f0f0] to-[#8c8c8c] leading-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.95)]">
+            <h1 className="text-5xl sm:text-7xl md:text-9xl lg:text-[10.5rem] font-black font-display uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-[#f0f0f0] to-[#8c8c8c] leading-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.95)]">
               VEGH
             </h1>
 
             {/* Primary Tagline: Subtle White Gradient & Matching Subtle Cyan Gradient (Zero Heavy Glow) */}
-            <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight mt-2 sm:mt-3 leading-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]">
+            <p className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight mt-1.5 sm:mt-2 md:mt-3 leading-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]">
               <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-[#f0f0f0] to-[#9c9c9c]">
                 BE{" "}
               </span>
@@ -539,12 +540,12 @@ export default function SceneryHeroTestPage() {
             </p>
 
             {/* Supporting Tagline Flanked by Minimalist Hairlines */}
-            <div className="flex items-center gap-2.5 sm:gap-4 mt-3 sm:mt-5 select-none">
-              <div className="w-5 sm:w-10 h-[1px] bg-gradient-to-r from-transparent to-white/40" />
-              <p className="font-mono text-[10px] sm:text-xs md:text-sm tracking-[0.25em] sm:tracking-[0.3em] uppercase text-white font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            <div className="flex items-center gap-2 sm:gap-4 mt-2.5 sm:mt-3 md:mt-5 select-none">
+              <div className="w-4 sm:w-10 h-[1px] bg-gradient-to-r from-transparent to-white/40" />
+              <p className="font-mono text-[9.5px] sm:text-xs md:text-sm tracking-[0.25em] sm:tracking-[0.3em] uppercase text-white font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                 THE WORLD IS YOUR UNFINISHED MAP.
               </p>
-              <div className="w-5 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
+              <div className="w-4 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
             </div>
           </div>
         </div>
@@ -554,7 +555,7 @@ export default function SceneryHeroTestPage() {
         {/* ------------------------------------------------------------ */}
         {showRiver && (
           <div
-            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-20 flex items-end justify-center"
+            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-20 flex items-end justify-center overflow-hidden h-[43vh] sm:h-[50vh] md:h-auto"
             style={{
               transform: `translate3d(${riverX}px, ${riverY}px, 0) scale(1.06)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
@@ -563,7 +564,7 @@ export default function SceneryHeroTestPage() {
             <img
               src="/hero/river.png"
               alt="Monochrome Mountain River Reflection"
-              className="w-full max-w-[2400px] h-auto max-h-[65vh] object-contain object-bottom filter brightness-105 contrast-110"
+              className="h-full w-auto min-w-[1200px] sm:min-w-[1600px] md:w-full md:max-w-[2400px] md:max-h-[65vh] max-w-none object-cover object-bottom relative left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 filter brightness-105 contrast-110"
             />
           </div>
         )}
@@ -573,7 +574,7 @@ export default function SceneryHeroTestPage() {
         {/* ------------------------------------------------------------ */}
         {showTrees && (
           <div
-            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-30 flex items-end justify-center"
+            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-30 flex items-end justify-center overflow-hidden h-[41vh] sm:h-[48vh] md:h-auto"
             style={{
               transform: `translate3d(${treeX}px, ${treeY}px, 0) scale(1.08)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
@@ -582,7 +583,7 @@ export default function SceneryHeroTestPage() {
             <img
               src="/hero/trees.png"
               alt="Black Pine Forest Silhouette in Valley"
-              className="w-full max-w-[2400px] h-auto max-h-[58vh] object-contain object-bottom filter drop-shadow(0 -15px 30px rgba(0,0,0,0.95))"
+              className="h-full w-auto min-w-[1250px] sm:min-w-[1650px] md:w-full md:max-w-[2400px] md:max-h-[58vh] max-w-none object-cover object-bottom relative left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 filter drop-shadow(0 -15px 30px rgba(0,0,0,0.95))"
             />
           </div>
         )}
