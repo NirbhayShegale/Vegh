@@ -1,0 +1,144 @@
+/* =========================================================================
+   VEGH // LOADING SCREEN STYLES (Hardware-Accelerated 60/120 FPS Suite)
+   ========================================================================= */
+
+/* Left Wing Ingress */
+@keyframes leftWingConvergence {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100vw, 0, 0) rotate(14deg) scale(0.85);
+    filter: blur(12px) drop-shadow(0 0 0px transparent);
+  }
+  30% {
+    opacity: 1;
+    filter: blur(2px) drop-shadow(0 0 20px rgba(0, 240, 255, 0.4));
+  }
+  85% {
+    transform: translate3d(6px, 0, 0) rotate(-1deg) scale(1.03);
+    filter: blur(0px) drop-shadow(0 0 15px rgba(255, 255, 255, 0.6));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px) drop-shadow(0 0 25px rgba(0, 240, 255, 0.5));
+  }
+}
+
+/* Right Wing Ingress */
+@keyframes rightWingConvergence {
+  0% {
+    opacity: 0;
+    transform: translate3d(100vw, 0, 0) rotate(-14deg) scale(0.85);
+    filter: blur(12px) drop-shadow(0 0 0px transparent);
+  }
+  30% {
+    opacity: 1;
+    filter: blur(2px) drop-shadow(0 0 20px rgba(0, 240, 255, 0.4));
+  }
+  85% {
+    transform: translate3d(-6px, 0, 0) rotate(1deg) scale(1.03);
+    filter: blur(0px) drop-shadow(0 0 15px rgba(255, 255, 255, 0.6));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px) drop-shadow(0 0 25px rgba(0, 240, 255, 0.5));
+  }
+}
+
+/* Central Cyan Reticle Core Flash */
+@keyframes reticleIgnition {
+  0%, 65% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 35px #00f0ff);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 15px #00f0ff);
+  }
+}
+
+/* Shockwave Ripple Outward */
+@keyframes impactShockwave {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  50% {
+    opacity: 0.9;
+    border-color: #00f0ff;
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.2);
+    border-color: rgba(255, 255, 255, 0);
+  }
+}
+
+/* Grand Zoom-Through Exit */
+@keyframes grandZoomThrough {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  35% {
+    transform: scale(0.92);
+    opacity: 1;
+    filter: brightness(1.4);
+  }
+  100% {
+    transform: scale(45);
+    opacity: 0;
+    filter: brightness(3.5) blur(4px);
+  }
+}
+
+/* Screen Backdrop Fade */
+@keyframes curtainFadeOut {
+  0%, 75% {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  100% {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+.left-wing-ingress {
+  animation: leftWingConvergence 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+  transform-origin: 512px 512px;
+}
+
+.right-wing-ingress {
+  animation: rightWingConvergence 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+  transform-origin: 512px 512px;
+}
+
+.shockwave-ring {
+  animation: impactShockwave 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.emblem-zoom-through {
+  animation: grandZoomThrough 0.9s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  will-change: transform, opacity, filter;
+  transform-origin: center center;
+}
+
+.curtain-fade {
+  animation: curtainFadeOut 0.85s ease-out 0.25s forwards;
+  will-change: opacity;
+}
+
