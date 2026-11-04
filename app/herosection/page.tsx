@@ -5,12 +5,16 @@ import Link from "next/link";
 import VeghEmblem from "@/components/VeghEmblem";
 
 export default function SceneryHeroTestPage() {
+  // Device viewport detection for responsive defaults
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [sunCustomized, setSunCustomized] = useState<boolean>(false);
+
   // Layer visibility controls
   const [showSun, setShowSun] = useState(true);
   const [sunMode, setSunMode] = useState<"luminous" | "black">("luminous");
-  const [sunXPercent, setSunXPercent] = useState<number>(65); // Default to marked circle center (65% X)
-  const [sunYPercent, setSunYPercent] = useState<number>(48); // Default to marked circle center (48% Y)
-  const [sunScale, setSunScale] = useState<number>(310);
+  const [sunXPercent, setSunXPercent] = useState<number>(65); // Desktop default 65%, mobile default 70%
+  const [sunYPercent, setSunYPercent] = useState<number>(48); // Desktop default 48%, mobile default 25%
+  const [sunScale, setSunScale] = useState<number>(310);      // Desktop default 310px, mobile default 275px
   const [showBirds, setShowBirds] = useState(true);
   const [showMountains, setShowMountains] = useState(true);
   const [showRiver, setShowRiver] = useState(true);
@@ -19,6 +23,32 @@ export default function SceneryHeroTestPage() {
   const [motionIntensity, setMotionIntensity] = useState<number>(1.0); // 0 (Off), 0.5 (Subtle), 1.0 (Standard), 1.8 (Dramatic)
   const [brandUIStyle, setBrandUIStyle] = useState<"glass" | "vignette" | "none">("glass");
   const [showControls, setShowControls] = useState(true);
+
+  // Detect viewport for mobile defaults
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 640;
+      setIsMobile(mobile);
+      if (!sunCustomized) {
+        if (mobile) {
+          setSunXPercent(70);
+          setSunYPercent(25);
+          setSunScale(275);
+        } else {
+          setSunXPercent(65);
+          setSunYPercent(48);
+          setSunScale(310);
+        }
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [sunCustomized]);
+
+  const activeSunX = sunCustomized ? sunXPercent : (isMobile ? 70 : 65);
+  const activeSunY = sunCustomized ? sunYPercent : (isMobile ? 25 : 48);
+  const activeSunScale = sunCustomized ? sunScale : (isMobile ? 275 : 310);
 
   // Smooth mouse coordinates with linear interpolation
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -162,49 +192,78 @@ export default function SceneryHeroTestPage() {
               <div className="p-2 bg-white/5 border border-white/10 rounded space-y-1.5 text-[10px]">
                 <div className="flex justify-between text-white/60">
                   <span>Sun X (Horizontal):</span>
-                  <span className="text-[#00F0FF] font-bold">{sunXPercent}%</span>
+                  <span className="text-[#00F0FF] font-bold">{activeSunX}%</span>
                 </div>
                 <input
                   type="range"
                   min="40"
                   max="85"
-                  value={sunXPercent}
-                  onChange={(e) => setSunXPercent(Number(e.target.value))}
+                  value={activeSunX}
+                  onChange={(e) => {
+                    setSunCustomized(true);
+                    setSunXPercent(Number(e.target.value));
+                  }}
                   className="w-full accent-[#00F0FF] h-1 bg-white/20 rounded cursor-pointer"
                 />
                 <div className="flex justify-between text-white/60">
                   <span>Sun Y (Vertical):</span>
-                  <span className="text-[#00F0FF] font-bold">{sunYPercent}%</span>
+                  <span className="text-[#00F0FF] font-bold">{activeSunY}%</span>
                 </div>
                 <input
                   type="range"
-                  min="20"
+                  min="15"
                   max="70"
-                  value={sunYPercent}
-                  onChange={(e) => setSunYPercent(Number(e.target.value))}
+                  value={activeSunY}
+                  onChange={(e) => {
+                    setSunCustomized(true);
+                    setSunYPercent(Number(e.target.value));
+                  }}
                   className="w-full accent-[#00F0FF] h-1 bg-white/20 rounded cursor-pointer"
                 />
                 <div className="flex justify-between text-white/60">
                   <span>Sun Scale:</span>
-                  <span className="text-[#00F0FF] font-bold">{sunScale}px</span>
+                  <span className="text-[#00F0FF] font-bold">{activeSunScale}px</span>
                 </div>
                 <input
                   type="range"
                   min="180"
                   max="450"
-                  value={sunScale}
-                  onChange={(e) => setSunScale(Number(e.target.value))}
+                  value={activeSunScale}
+                  onChange={(e) => {
+                    setSunCustomized(true);
+                    setSunScale(Number(e.target.value));
+                  }}
                   className="w-full accent-[#00F0FF] h-1 bg-white/20 rounded cursor-pointer"
                 />
+                <div className="grid grid-cols-2 gap-1 pt-1">
+                  <button
+                    onClick={() => {
+                      setSunCustomized(true);
+                      setSunXPercent(70);
+                      setSunYPercent(25);
+                      setSunScale(275);
+                    }}
+                    className="py-1 text-[9px] text-white/80 hover:text-white border border-white/20 hover:border-white/40 rounded uppercase"
+                  >
+                    Mobile Default (70%, 25%)
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSunCustomized(true);
+                      setSunXPercent(65);
+                      setSunYPercent(48);
+                      setSunScale(310);
+                    }}
+                    className="py-1 text-[9px] text-[#00F0FF] border border-[#00F0FF]/30 hover:bg-[#00F0FF]/10 rounded uppercase"
+                  >
+                    Desktop (65%, 48%)
+                  </button>
+                </div>
                 <button
-                  onClick={() => {
-                    setSunXPercent(65);
-                    setSunYPercent(48);
-                    setSunScale(310);
-                  }}
-                  className="w-full mt-1 py-0.5 text-[9px] text-[#00F0FF] border border-[#00F0FF]/30 hover:bg-[#00F0FF]/10 rounded uppercase"
+                  onClick={() => setSunCustomized(false)}
+                  className="w-full mt-1 py-0.5 text-[8.5px] text-white/50 hover:text-white border border-white/10 rounded uppercase"
                 >
-                  Reset to Marked Circle (65%, 48%)
+                  Auto-Responsive (Current: {isMobile ? "Mobile Mode" : "Desktop Mode"})
                 </button>
               </div>
             )}
@@ -333,15 +392,21 @@ export default function SceneryHeroTestPage() {
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 0 (CELESTIAL): Sun with Wispy Clouds                     */}
-        {/* Positioned behind the mountain right shoulder (Circle: 65% X, 48% Y) */}
+        {/* Mobile default: top-right sky (70% X, 25% Y)                  */}
+        {/* Desktop default: behind mountain right shoulder (65% X, 48% Y) */}
         {/* Rendered at z-5 strictly behind Plane 2 Mountains (z-10)      */}
         {/* ------------------------------------------------------------ */}
         {showSun && (
           <div
-            className="absolute pointer-events-none will-change-transform z-5 flex items-center justify-center"
+            className={`absolute pointer-events-none will-change-transform z-5 flex items-center justify-center ${
+              !sunCustomized
+                ? "left-[70%] top-[25%] sm:left-[65%] sm:top-[48%]"
+                : ""
+            }`}
             style={{
-              left: `${sunXPercent}%`,
-              top: `${sunYPercent}%`,
+              ...(sunCustomized
+                ? { left: `${activeSunX}%`, top: `${activeSunY}%` }
+                : {}),
               transform: `translate3d(calc(-50% + ${sunX}px), calc(-50% + ${sunY}px), 0)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
             }}
@@ -352,8 +417,8 @@ export default function SceneryHeroTestPage() {
                 sunMode === "luminous" ? "bg-white/15" : "bg-[#00F0FF]/10"
               }`}
               style={{
-                width: `${sunScale * 1.15}px`,
-                height: `${sunScale * 1.15}px`,
+                width: `${activeSunScale * 1.15}px`,
+                height: `${activeSunScale * 1.15}px`,
               }}
             />
 
@@ -361,8 +426,8 @@ export default function SceneryHeroTestPage() {
               src={sunMode === "luminous" ? "/hero/sun_luminous.png" : "/hero/sun.png"}
               alt="Sun with Wispy Cloud Streaks"
               style={{
-                width: `${sunScale}px`,
-                maxWidth: `${sunScale}px`,
+                width: `${activeSunScale}px`,
+                maxWidth: `${activeSunScale}px`,
               }}
               className={`h-auto object-contain filter ${
                 sunMode === "luminous"
@@ -476,15 +541,7 @@ export default function SceneryHeroTestPage() {
             {/* Supporting Tagline Flanked by Minimalist Hairlines */}
             <div className="flex items-center gap-2.5 sm:gap-4 mt-3 sm:mt-5 select-none">
               <div className="w-5 sm:w-10 h-[1px] bg-gradient-to-r from-transparent to-white/40" />
-              <p
-                className="font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.3em] uppercase font-bold text-black"
-                style={{
-                  WebkitTextStroke: "1px #ffffff",
-                  paintOrder: "stroke fill",
-                  textShadow:
-                    "-1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff, 0px -1px 0 #ffffff, 0px 1px 0 #ffffff, -1px 0px 0 #ffffff, 1px 0px 0 #ffffff",
-                }}
-              >
+              <p className="font-mono text-[10px] sm:text-xs md:text-sm tracking-[0.25em] sm:tracking-[0.3em] uppercase text-white font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                 THE WORLD IS YOUR UNFINISHED MAP.
               </p>
               <div className="w-5 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
