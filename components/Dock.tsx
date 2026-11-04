@@ -23,27 +23,41 @@ export default function Dock({
   items: userItems,
   className = "",
   baseItemSize = 44,
-  magnification = 64,
-  distance = 140,
+  magnification = 60,
+  distance = 130,
 }: DockProps) {
   const [mouseX, setMouseX] = useState<number | null>(null);
   const [activeItem, setActiveItem] = useState<string>("origin");
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const collapseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Default VEGH navigation items if not supplied
+  const scrollToTarget = useCallback((target: string | number) => {
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (lenis) {
+      lenis.scrollTo(target, { duration: 1.2 });
+    } else if (typeof target === "number") {
+      window.scrollTo({ top: target, behavior: "smooth" });
+    } else {
+      const el = document.getElementById(target.replace(/^#/, ""));
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, []);
+
+  // Default VEGH navigation items
   const defaultItems: DockItemData[] = [
     {
       id: "origin",
       label: "ORIGIN // TOP",
       onClick: () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollToTarget(0);
         setActiveItem("origin");
       },
       icon: (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-currentColor stroke-2">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
           {/* VEGH Crest Arrow */}
-          <path d="M12 3v14M5 10l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="12" cy="19" r="1.5" className="fill-current" />
+          <path d="M12 4v13M5 10l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12" cy="20" r="1.5" fill="currentColor" />
         </svg>
       ),
     },
@@ -51,16 +65,15 @@ export default function Dock({
       id: "client",
       label: "CLIENT // OS",
       onClick: () => {
-        const el = document.getElementById("app-showcase");
-        if (el) el.scrollIntoView({ behavior: "smooth" });
+        scrollToTarget("#app-showcase");
         setActiveItem("client");
       },
       icon: (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-currentColor stroke-2">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
           {/* Smartphone device */}
-          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <rect x="6" y="2" width="12" height="20" rx="3" strokeLinecap="round" strokeLinejoin="round" />
           <line x1="10" y1="5" x2="14" y2="5" strokeLinecap="round" />
-          <circle cx="12" cy="18" r="1" className="fill-current" />
+          <circle cx="12" cy="18" r="1.2" fill="currentColor" />
         </svg>
       ),
     },
@@ -68,15 +81,14 @@ export default function Dock({
       id: "arena",
       label: "THE ARENA",
       onClick: () => {
-        const el = document.getElementById("mystery");
-        if (el) el.scrollIntoView({ behavior: "smooth" });
+        scrollToTarget("#mystery");
         setActiveItem("arena");
       },
       icon: (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-currentColor stroke-2">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
           {/* Compass / Tactical Radar */}
-          <circle cx="12" cy="12" r="9" />
-          <path d="m14.5 9.5-5 2 2 5 3-7z" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="9" strokeLinecap="round" />
+          <path d="m14.5 9.5-5 2 2 5 3-7z" fill="currentColor" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -84,14 +96,13 @@ export default function Dock({
       id: "philosophy",
       label: "VELOCITY // ROOT",
       onClick: () => {
-        const el = document.getElementById("manifesto");
-        if (el) el.scrollIntoView({ behavior: "smooth" });
+        scrollToTarget("#manifesto");
         setActiveItem("philosophy");
       },
       icon: (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-currentColor stroke-2">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
           {/* Kinetic Speed Impulse */}
-          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" strokeLinejoin="round" />
+          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
       ),
     },
@@ -99,19 +110,18 @@ export default function Dock({
       id: "signal",
       label: "CLAIM SIGNAL",
       onClick: () => {
-        const el = document.getElementById("early-access");
-        if (el) el.scrollIntoView({ behavior: "smooth" });
+        scrollToTarget("#early-access");
         setActiveItem("signal");
       },
       icon: (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-currentColor stroke-2">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
           {/* Target Reticle Lock */}
           <circle cx="12" cy="12" r="8" />
-          <circle cx="12" cy="12" r="3" className="fill-current" />
-          <line x1="12" y1="2" x2="12" y2="5" />
-          <line x1="12" y1="19" x2="12" y2="22" />
-          <line x1="2" y1="12" x2="5" y2="12" />
-          <line x1="19" y1="12" x2="22" y2="12" />
+          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+          <line x1="12" y1="2" x2="12" y2="5" strokeLinecap="round" />
+          <line x1="12" y1="19" x2="12" y2="22" strokeLinecap="round" />
+          <line x1="2" y1="12" x2="5" y2="12" strokeLinecap="round" />
+          <line x1="19" y1="12" x2="22" y2="12" strokeLinecap="round" />
         </svg>
       ),
     },
@@ -119,13 +129,28 @@ export default function Dock({
 
   const items = userItems || defaultItems;
 
+  const handleMouseEnter = () => {
+    if (collapseTimeoutRef.current) {
+      clearTimeout(collapseTimeoutRef.current);
+      collapseTimeoutRef.current = null;
+    }
+    setIsExpanded(true);
+  };
+
+  const handleMouseLeave = () => {
+    setMouseX(null);
+    collapseTimeoutRef.current = setTimeout(() => {
+      setIsExpanded(false);
+    }, 280);
+  };
+
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     setMouseX(e.clientX);
   }, []);
 
-  const handleMouseLeave = useCallback(() => {
-    setMouseX(null);
-  }, []);
+  const handleTriggerClick = () => {
+    setIsExpanded((prev) => !prev);
+  };
 
   // Sync active section based on scroll position
   useEffect(() => {
@@ -150,31 +175,68 @@ export default function Dock({
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (collapseTimeoutRef.current) {
+        clearTimeout(collapseTimeoutRef.current);
+      }
+    };
   }, []);
 
   return (
     <nav className="dock-outer" aria-label="Tactical Navigation Subsystem">
       <div
         ref={panelRef}
-        onMouseMove={handleMouseMove}
+        onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className={`dock-panel ${className}`}
+        onMouseMove={handleMouseMove}
+        onClick={!isExpanded ? handleTriggerClick : undefined}
+        className={`dock-panel ${isExpanded ? "expanded" : "collapsed"} ${className}`}
         role="toolbar"
+        aria-expanded={isExpanded}
       >
-        <div className="dock-items">
-          {items.map((item) => (
-            <DockItemComponent
-              key={item.id}
-              item={item}
-              mouseX={mouseX}
-              isActive={activeItem === item.id}
-              baseItemSize={baseItemSize}
-              magnification={magnification}
-              distance={distance}
-            />
-          ))}
-        </div>
+        {!isExpanded ? (
+          /* Collapsed trigger: compact tactical radar launcher ("all at one place") */
+          <div className="dock-launcher" title="EXPAND NAVIGATION">
+            <svg
+              viewBox="0 0 24 24"
+              className="text-[#00F0FF]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              {/* Outer Tactical Radar Ring */}
+              <circle cx="12" cy="12" r="8.5" stroke="#00F0FF" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
+              {/* Core reticle dot */}
+              <circle cx="12" cy="12" r="2.5" fill="#00F0FF" />
+              {/* Corner crosshairs */}
+              <line x1="12" y1="1" x2="12" y2="4" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="12" y1="20" x2="12" y2="23" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="1" y1="12" x2="4" y2="12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="20" y1="12" x2="23" y2="12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            <span className="dock-launcher-beacon" />
+          </div>
+        ) : (
+          /* Expanded state: Full 5 action circles with magnification & tooltips */
+          <div className="dock-items">
+            {items.map((item) => (
+              <DockItemComponent
+                key={item.id}
+                item={item}
+                mouseX={mouseX}
+                isActive={activeItem === item.id}
+                baseItemSize={baseItemSize}
+                magnification={magnification}
+                distance={distance}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </nav>
   );
@@ -235,4 +297,3 @@ function DockItemComponent({
     </button>
   );
 }
-

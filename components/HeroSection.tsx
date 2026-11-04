@@ -52,82 +52,8 @@ export default function HeroSection({
         </svg>
       </div>
 
-      {/* Top Navigation Bar */}
-      <header className="w-full max-w-7xl mx-auto flex items-center justify-between z-20 pb-8 border-b border-white/10">
-        {/* Brand Lockup */}
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg border border-white/20 bg-[#0A0A0A] flex items-center justify-center p-1.5 shadow-md">
-            <svg viewBox="0 0 1024 1024" className="w-full h-full">
-              <path
-                fill="#FFFFFF"
-                fillRule="evenodd"
-                d="M 511.9 43.6 C 515.7 47.9, 579.9 144.6, 587.9 193.6 C 637.9 250.6, 768.9 446.6, 751.9 426.6 C 646.9 540.6, 584.9 707.6, 512.9 977.6 C 440.9 824.6, 375.9 487.6, 255.9 429.6 C 351.9 242.6, 442.9 147.6, 511.9 43.6 Z"
-              />
-              <circle cx="512" cy="512" r="90" fill="#00F0FF" />
-            </svg>
-          </div>
-          <div>
-            <span className="font-mono text-sm tracking-[0.25em] font-black text-white block leading-none">
-              VEGH
-            </span>
-            <span className="font-mono text-[9px] tracking-widest text-[#888888] uppercase">
-              BE VAGUE
-            </span>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-2 ml-4">
-            <span className="px-2.5 py-1 rounded-md bg-[#111111] border border-white/10 font-mono text-[10px] text-[#888888]">
-              ARENA // 2026
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-[#111111] border border-white/10 font-mono text-[10px] text-white/90 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF] animate-ping" />
-              LIVE CLIENT
-            </span>
-          </div>
-        </div>
-
-        {/* Center Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 font-mono text-xs text-[#888888]">
-          <a
-            href="#app-showcase"
-            className="hover:text-white transition-colors uppercase tracking-wider"
-          >
-            The Client
-          </a>
-          <a
-            href="#mystery"
-            className="hover:text-white transition-colors uppercase tracking-wider"
-          >
-            The Arena
-          </a>
-          <a
-            href="#mystery"
-            className="hover:text-white transition-colors uppercase tracking-wider"
-          >
-            Directives
-          </a>
-          <a
-            href="#early-access"
-            className="hover:text-white transition-colors uppercase tracking-wider"
-          >
-            Classified
-          </a>
-        </nav>
-
-        {/* Top-Right Action Button */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onEarlyAccessClick}
-            className="px-5 py-2.5 rounded-xl bg-white text-black font-mono font-bold text-xs tracking-wider uppercase transition-all duration-200 hover:bg-neutral-200 active:scale-95 cursor-pointer shadow-lg flex items-center gap-2"
-          >
-            <span>CLAIM SIGNAL</span>
-            <span>→</span>
-          </button>
-        </div>
-      </header>
-
       {/* Hero Center: Emblem, Brand Name & Tagline */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-auto py-12 max-w-4xl mx-auto">
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-auto py-16 max-w-4xl mx-auto">
         {/* Prominent Centered Emblem */}
         <div className="w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] md:w-[260px] md:h-[260px] mb-6 sm:mb-8 flex justify-center items-center mx-auto">
           <VeghEmblem

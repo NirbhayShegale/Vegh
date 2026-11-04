@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AppShowcaseSection from "@/components/AppShowcaseSection";
 import MysterySection from "@/components/MysterySection";
@@ -26,6 +27,9 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-black text-white flex flex-col relative selection:bg-white selection:text-black">
+      {/* Dynamic Top Navigation Bar (Hidden on Hero, Appears On Scroll Down) */}
+      <Navbar onClaimSignalClick={scrollToEarlyAccess} />
+
       {/* Hero Section: Centered Emblem, Brand Name & Tagline */}
       <HeroSection
         onExploreClick={scrollToShowcase}
