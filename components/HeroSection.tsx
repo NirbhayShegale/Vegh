@@ -4,8 +4,8 @@ import React from "react";
 import VeghEmblem from "./VeghEmblem";
 
 interface HeroSectionProps {
-  onExploreClick: () => void;
-  onEarlyAccessClick: () => void;
+  onExploreClick?: () => void;
+  onEarlyAccessClick?: () => void;
 }
 
 export default function HeroSection({
@@ -13,7 +13,7 @@ export default function HeroSection({
   onEarlyAccessClick,
 }: HeroSectionProps) {
   return (
-    <section id="hero" className="relative min-h-screen w-full flex flex-col justify-between items-center bg-black text-white px-6 sm:px-10 md:px-16 pt-8 pb-12 overflow-hidden">
+    <section id="hero" className="relative min-h-screen w-full flex flex-col justify-center items-center bg-black text-white px-6 sm:px-10 md:px-16 py-12 overflow-hidden">
       {/* Background Subtle Tactical Grid Matrix */}
       <div className="absolute inset-0 bg-radar-grid opacity-20 pointer-events-none z-0" />
 
@@ -79,28 +79,6 @@ export default function HeroSection({
           THE WORLD IS YOUR UNFINISHED MAP.
         </p>
       </div>
-
-      {/* Hero Bottom Telemetry Bar */}
-      <footer className="w-full max-w-7xl mx-auto flex items-center justify-between text-[#888888] font-mono text-[10px] tracking-widest z-10 pt-6 border-t border-white/10">
-        <div className="flex items-center gap-2">
-          <span className="text-white font-semibold">[V]</span>
-          <span className="hidden sm:inline">KEYBOARD SYNC TRIGGER</span>
-        </div>
-
-        <button
-          onClick={onExploreClick}
-          className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer group uppercase"
-        >
-          <span>DESCEND INTO THE ARENA</span>
-          <span className="group-hover:translate-y-1 transition-transform duration-300">
-            ↓
-          </span>
-        </button>
-
-        <div>
-          <span>LOC: STREETS // SECTOR 07</span>
-        </div>
-      </footer>
     </section>
   );
 }
