@@ -251,10 +251,11 @@ export default function SceneryHeroTestPage() {
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 0 (CELESTIAL): Sun with Wispy Clouds                     */}
+        {/* Placed directly behind the main mountain summit peak (53%-54% X)*/}
         {/* ------------------------------------------------------------ */}
         {showSun && (
           <div
-            className="absolute top-[8%] sm:top-[10%] left-1/2 -translate-x-1/2 pointer-events-none will-change-transform z-5 flex items-center justify-center"
+            className="absolute top-[12%] sm:top-[14%] md:top-[16%] left-[52%] sm:left-[53%] md:left-[54%] -translate-x-1/2 pointer-events-none will-change-transform z-5 flex items-center justify-center"
             style={{
               transform: `translate3d(calc(-50% + ${sunX}px), ${sunY}px, 0)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
@@ -262,17 +263,17 @@ export default function SceneryHeroTestPage() {
           >
             {/* Ambient Sun Corona Glow */}
             <div
-              className={`absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl pointer-events-none ${
-                sunMode === "luminous" ? "bg-white/10" : "bg-[#00F0FF]/10"
+              className={`absolute w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full blur-3xl pointer-events-none ${
+                sunMode === "luminous" ? "bg-white/15" : "bg-[#00F0FF]/10"
               }`}
             />
 
             <img
               src={sunMode === "luminous" ? "/hero/sun_luminous.png" : "/hero/sun.png"}
               alt="Sun with Wispy Cloud Streaks"
-              className={`w-[320px] sm:w-[460px] md:w-[540px] h-auto object-contain filter ${
+              className={`w-[260px] sm:w-[340px] md:w-[410px] max-w-[440px] h-auto object-contain filter ${
                 sunMode === "luminous"
-                  ? "drop-shadow(0 0 45px rgba(255,255,255,0.4)) opacity-95"
+                  ? "drop-shadow(0 0 45px rgba(255,255,255,0.45)) opacity-95"
                   : "drop-shadow(0 0 30px rgba(0,240,255,0.25)) opacity-90"
               }`}
             />
@@ -280,11 +281,12 @@ export default function SceneryHeroTestPage() {
         )}
 
         {/* ------------------------------------------------------------ */}
-        {/* PLANE 1 (AVIAN): Flock of Soaring Black Birds                */}
+        {/* PLANE 1 (AVIAN): Soaring Birds Flock (Upper-Right Sky)       */}
+        {/* Placed to the right of mountain peak (68%-72% X), scaled down*/}
         {/* ------------------------------------------------------------ */}
         {showBirds && (
           <div
-            className="absolute top-[16%] sm:top-[18%] left-1/2 -translate-x-1/2 pointer-events-none will-change-transform z-8 flex items-center justify-center w-full max-w-[1200px]"
+            className="absolute top-[12%] sm:top-[14%] md:top-[16%] left-[68%] sm:left-[71%] md:left-[73%] -translate-x-1/2 pointer-events-none will-change-transform z-8 flex items-center justify-center"
             style={{
               transform: `translate3d(calc(-50% + ${birdsX}px), ${birdsY}px, 0)`,
               transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
@@ -292,9 +294,9 @@ export default function SceneryHeroTestPage() {
           >
             <div className="animate-bird-glide w-full flex justify-center">
               <img
-                src="/hero/birds.png"
+                src="/hero/birds_dusk_exact.png"
                 alt="Flock of Soaring Black Birds"
-                className="w-[85%] sm:w-[75%] md:w-[65%] max-w-[1100px] h-auto object-contain filter drop-shadow(0 4px 14px rgba(0,0,0,0.85)) opacity-95"
+                className="w-[150px] sm:w-[200px] md:w-[250px] max-w-[280px] h-auto object-contain filter drop-shadow(0 4px 10px rgba(0,0,0,0.85)) opacity-95"
               />
             </div>
           </div>
