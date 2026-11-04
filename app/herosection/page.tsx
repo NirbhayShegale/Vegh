@@ -1,102 +1,414 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import VeghEmblem from "@/components/VeghEmblem";
 
-export default function HeroSectionTestPage() {
+export default function SceneryHeroTestPage() {
+  // Layer visibility controls
+  const [showSun, setShowSun] = useState(true);
+  const [sunMode, setSunMode] = useState<"luminous" | "black">("luminous");
+  const [showBirds, setShowBirds] = useState(true);
+  const [showMountains, setShowMountains] = useState(true);
+  const [showRiver, setShowRiver] = useState(true);
+  const [showTrees, setShowTrees] = useState(true);
+  const [sandwichMode, setSandwichMode] = useState(true); // Logo behind trees vs in front of all
+  const [motionIntensity, setMotionIntensity] = useState<number>(1.0); // 0 (Off), 0.5 (Subtle), 1.0 (Standard), 1.8 (Dramatic)
+  const [showControls, setShowControls] = useState(true);
+
+  // Smooth mouse coordinates with linear interpolation
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const targetPos = useRef({ x: 0, y: 0 });
+  const currentPos = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      // Normalized coordinates from -1 to 1 centered on viewport
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      targetPos.current = { x: nx, y: ny };
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+
+    let animationFrameId: number;
+    const updateMotion = () => {
+      // Smooth LERP (Factor = 0.06 for buttery damping)
+      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.06;
+      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.06;
+
+      setMousePos({
+        x: currentPos.current.x,
+        y: currentPos.current.y,
+      });
+
+      animationFrameId = requestAnimationFrame(updateMotion);
+    };
+
+    animationFrameId = requestAnimationFrame(updateMotion);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  // Parallax offsets based on depth planes
+  // Plane 0 (Sun - Deepest celestial): moves slowest
+  const sunX = mousePos.x * 4 * motionIntensity;
+  const sunY = mousePos.y * 2 * motionIntensity;
+
+  // Plane 1 (Birds - High Sky): subtle flight drift
+  const birdsX = mousePos.x * 12 * motionIntensity;
+  const birdsY = mousePos.y * 6 * motionIntensity;
+
+  // Plane 2 (Mountains - Deep Background): solid opaque ridge
+  const mountainX = mousePos.x * 10 * motionIntensity;
+  const mountainY = mousePos.y * 6 * motionIntensity;
+
+  // Plane 3 (River - Midground): reflections
+  const riverX = mousePos.x * 20 * motionIntensity;
+  const riverY = mousePos.y * 12 * motionIntensity;
+
+  // Plane 4 (Pine Trees - Foreground): moves fastest & closest
+  const treeX = mousePos.x * 38 * motionIntensity;
+  const treeY = mousePos.y * 22 * motionIntensity;
+
+  // Brand Typography plane movement
+  const brandX = mousePos.x * 14 * motionIntensity;
+  const brandY = mousePos.y * 8 * motionIntensity;
+
   return (
-    <main className="min-h-screen bg-black text-white flex flex-col relative selection:bg-white selection:text-black">
-      {/* Test Lab Header Bar */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10 px-6 py-3 flex items-center justify-between font-mono text-xs">
+    <main className="min-h-screen w-full bg-black text-white relative overflow-hidden select-none flex flex-col justify-between">
+      {/* Flight Glide Animation Styles */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes birdGlide {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+          50% {
+            transform: translate3d(10px, -6px, 0);
+          }
+        }
+        .animate-bird-glide {
+          animation: birdGlide 9s ease-in-out infinite;
+        }
+      `}} />
+
+      {/* Top Navigation & Status Bar */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-white/10 px-6 py-3 flex items-center justify-between font-mono text-xs">
         <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-[#00F0FF] animate-pulse" />
           <span className="text-white/60 tracking-widest uppercase">
-            VEGH LABS // HERO PROTOTYPE BENCH
+            VEGH SCENERY LAB // 5-PLANE DEPTH ENGINE
           </span>
-          <span className="bg-[#00F0FF]/10 text-[#00F0FF] border border-[#00F0FF]/30 px-2 py-0.5 rounded text-[10px] font-bold">
+          <span className="bg-[#00F0FF]/15 text-[#00F0FF] border border-[#00F0FF]/30 px-2 py-0.5 rounded text-[10px] font-bold">
             /herosection
           </span>
         </div>
-        <Link
-          href="/"
-          className="text-white/60 hover:text-white transition-colors flex items-center gap-1.5 uppercase tracking-wider"
-        >
-          <span>← Back to Production</span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => setShowControls((prev) => !prev)}
+            className="text-white/70 hover:text-white transition-colors underline tracking-wider uppercase text-[11px]"
+          >
+            {showControls ? "Hide Controls" : "Show Controls"}
+          </button>
+          <Link
+            href="/"
+            className="text-white/60 hover:text-white transition-colors flex items-center gap-1.5 uppercase tracking-wider text-[11px]"
+          >
+            <span>← Back to Production</span>
+          </Link>
+        </div>
       </header>
 
-      {/* Hero Section Testing Ground */}
-      <section
-        id="hero-test-arena"
-        className="relative min-h-screen w-full flex flex-col justify-center items-center px-6 sm:px-10 md:px-16 pt-20 pb-12 overflow-hidden"
-      >
-        {/* Subtle Radar Grid */}
-        <div className="absolute inset-0 bg-radar-grid opacity-25 pointer-events-none z-0" />
+      {/* Floating Testing HUD Controller */}
+      {showControls && (
+        <aside className="fixed top-16 right-6 z-50 w-72 bg-black/90 backdrop-blur-xl border border-white/15 rounded-xl p-4 font-mono text-xs shadow-2xl">
+          <div className="flex items-center justify-between pb-2 mb-3 border-b border-white/10">
+            <span className="text-[#00F0FF] font-bold tracking-wider uppercase text-[11px]">
+              5-Plane Matrix Controls
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF]" />
+          </div>
 
-        {/* Ambient Left Watermark Emblem */}
-        <div
-          className="absolute pointer-events-none select-none z-0"
-          style={{
-            left: "-250px",
-            top: "50%",
-            transform: "translateY(-50%)",
-            width: "1200px",
-            height: "1200px",
-            opacity: 0.04,
-          }}
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 1024 1024"
-            className="w-full h-full"
-            xmlns="http://www.w3.org/2000/svg"
-            shapeRendering="geometricPrecision"
+          {/* Layer Visibility Toggles */}
+          <div className="space-y-2 mb-4">
+            {/* Plane 0: Sun */}
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2 text-white/80 hover:text-white cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showSun}
+                  onChange={(e) => setShowSun(e.target.checked)}
+                  className="accent-[#00F0FF] cursor-pointer"
+                />
+                <span>Plane 0: Sun & Clouds</span>
+              </label>
+              <button
+                onClick={() => setSunMode((prev) => (prev === "luminous" ? "black" : "luminous"))}
+                className="text-[9px] px-1.5 py-0.5 rounded border border-white/20 text-white/70 hover:text-white uppercase"
+              >
+                {sunMode === "luminous" ? "White" : "Dark"}
+              </button>
+            </div>
+
+            {/* Plane 1: Birds */}
+            <label className="flex items-center justify-between text-white/80 hover:text-white cursor-pointer select-none">
+              <span>Plane 1: Soaring Birds</span>
+              <input
+                type="checkbox"
+                checked={showBirds}
+                onChange={(e) => setShowBirds(e.target.checked)}
+                className="accent-[#00F0FF] cursor-pointer"
+              />
+            </label>
+
+            {/* Plane 2: Mountains */}
+            <label className="flex items-center justify-between text-white/80 hover:text-white cursor-pointer select-none">
+              <span>Plane 2: Mountain Ridge (Opaque)</span>
+              <input
+                type="checkbox"
+                checked={showMountains}
+                onChange={(e) => setShowMountains(e.target.checked)}
+                className="accent-[#00F0FF] cursor-pointer"
+              />
+            </label>
+
+            {/* Plane 3: River */}
+            <label className="flex items-center justify-between text-white/80 hover:text-white cursor-pointer select-none">
+              <span>Plane 3: River Reflections</span>
+              <input
+                type="checkbox"
+                checked={showRiver}
+                onChange={(e) => setShowRiver(e.target.checked)}
+                className="accent-[#00F0FF] cursor-pointer"
+              />
+            </label>
+
+            {/* Plane 4: Trees */}
+            <label className="flex items-center justify-between text-white/80 hover:text-white cursor-pointer select-none">
+              <span>Plane 4: Pine Forest (Front)</span>
+              <input
+                type="checkbox"
+                checked={showTrees}
+                onChange={(e) => setShowTrees(e.target.checked)}
+                className="accent-[#00F0FF] cursor-pointer"
+              />
+            </label>
+          </div>
+
+          {/* Depth Mode: Sandwich vs Front */}
+          <div className="pt-2 mb-4 border-t border-white/10">
+            <span className="text-white/50 text-[10px] uppercase block mb-1.5">
+              Brand Depth Placement
+            </span>
+            <button
+              onClick={() => setSandwichMode((prev) => !prev)}
+              className={`w-full py-1.5 px-2 rounded text-[11px] font-bold border transition-all ${
+                sandwichMode
+                  ? "bg-[#00F0FF]/15 border-[#00F0FF] text-[#00F0FF]"
+                  : "bg-white/5 border-white/20 text-white/70"
+              }`}
+            >
+              {sandwichMode
+                ? "★ Sandwich Mode (Behind Trees)"
+                : "Standard Overlay (In Front)"}
+            </button>
+          </div>
+
+          {/* Motion Intensity Knobs */}
+          <div className="pt-2 border-t border-white/10">
+            <div className="flex justify-between items-center mb-1 text-[10px] text-white/50 uppercase">
+              <span>Parallax Intensity</span>
+              <span className="text-[#00F0FF]">{motionIntensity.toFixed(1)}x</span>
+            </div>
+            <div className="grid grid-cols-4 gap-1">
+              {[0, 0.5, 1.0, 1.8].map((val) => (
+                <button
+                  key={val}
+                  onClick={() => setMotionIntensity(val)}
+                  className={`py-1 text-[10px] rounded border transition-colors ${
+                    motionIntensity === val
+                      ? "bg-white text-black font-bold border-white"
+                      : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                  }`}
+                >
+                  {val === 0 ? "Off" : `${val}x`}
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* ============================================================== */}
+      {/* 5-PLANE SCENERY PARALLAX STAGE                                  */}
+      {/* ============================================================== */}
+      <div className="relative w-full h-screen overflow-hidden flex items-center justify-center">
+        {/* Ambient Top Dusk Gradient / Sky Glow */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#080B10] via-[#050608] to-black pointer-events-none z-0" />
+
+        {/* ------------------------------------------------------------ */}
+        {/* PLANE 0 (CELESTIAL): Sun with Wispy Clouds                     */}
+        {/* ------------------------------------------------------------ */}
+        {showSun && (
+          <div
+            className="absolute top-[8%] sm:top-[10%] left-1/2 -translate-x-1/2 pointer-events-none will-change-transform z-5 flex items-center justify-center"
+            style={{
+              transform: `translate3d(calc(-50% + ${sunX}px), ${sunY}px, 0)`,
+              transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
+            }}
           >
-            <path
-              fill="#FFFFFF"
-              fillRule="evenodd"
-              d="M 511.90 43.60 C 515.73 47.93, 526.23 58.27, 534.90 69.60 C 543.57 80.93, 556.40 99.10, 563.90 111.60 C 571.40 124.10, 575.90 134.10, 579.90 144.60 C 583.90 155.10, 586.57 166.43, 587.90 174.60 C 589.23 182.77, 588.40 188.43, 587.90 193.60 C 587.40 198.77, 589.40 196.43, 584.90 205.60 C 580.40 214.77, 566.73 235.60, 560.90 248.60 C 555.07 261.60, 552.07 274.93, 549.90 283.60 C 547.73 292.27, 548.07 293.77, 547.90 300.60 C 547.73 307.43, 548.23 318.27, 548.90 324.60 C 549.57 330.93, 550.07 332.93, 551.90 338.60 C 553.73 344.27, 558.40 355.10, 559.90 358.60 C 561.40 362.10, 560.40 359.77, 560.90 359.60 C 561.40 359.43, 561.57 360.27, 562.90 357.60 C 564.23 354.93, 565.40 349.77, 568.90 343.60 C 572.40 337.43, 579.90 326.27, 583.90 320.60 C 587.90 314.93, 586.07 316.60, 592.90 309.60 C 599.73 302.60, 617.90 286.60, 624.90 278.60 C 631.90 270.60, 632.73 266.27, 634.90 261.60 C 637.07 256.93, 637.40 255.27, 637.90 250.60 C 638.40 245.93, 639.07 239.93, 637.90 233.60 C 636.73 227.27, 626.07 211.77, 630.90 212.60 C 635.73 213.43, 655.73 229.43, 666.90 238.60 C 678.07 247.77, 689.40 258.77, 697.90 267.60 C 706.40 276.43, 711.73 283.27, 717.90 291.60 C 724.07 299.93, 729.73 308.43, 734.90 317.60 C 740.07 326.77, 745.07 337.43, 748.90 346.60 C 752.73 355.77, 755.07 361.93, 757.90 372.60 C 760.73 383.27, 764.07 398.27, 765.90 410.60 C 767.73 422.93, 768.57 436.27, 768.90 446.60 C 769.23 456.93, 768.90 471.43, 767.90 472.60 C 766.90 473.77, 765.57 461.27, 762.90 453.60 C 760.23 445.93, 757.73 437.93, 751.90 426.60 C 746.07 415.27, 736.07 397.10, 727.90 385.60 C 719.73 374.10, 709.40 364.10, 702.90 357.60 C 696.40 351.10, 693.40 349.60, 688.90 346.60 C 684.40 343.60, 679.73 341.27, 675.90 339.60 C 672.07 337.93, 669.57 337.10, 665.90 336.60 C 662.23 336.10, 658.57 335.43, 653.90 336.60 C 649.23 337.77, 644.07 338.60, 637.90 343.60 C 631.73 348.60, 622.57 358.93, 616.90 366.60 C 611.23 374.27, 606.90 383.43, 603.90 389.60 C 600.90 395.77, 596.23 397.60, 598.90 403.60 C 601.57 409.60, 613.73 417.60, 619.90 425.60 C 626.07 433.60, 631.57 442.60, 635.90 451.60 C 640.23 460.60, 643.57 470.10, 645.90 479.60 C 648.23 489.10, 649.73 498.43, 649.90 508.60 C 650.07 518.77, 648.73 530.93, 646.90 540.60 C 645.07 550.27, 642.73 557.77, 638.90 566.60 C 635.07 575.43, 628.57 586.43, 623.90 593.60 C 619.23 600.77, 615.07 605.10, 610.90 609.60 C 606.73 614.10, 599.40 615.43, 598.90 620.60 C 598.40 625.77, 604.40 634.27, 607.90 640.60 C 611.40 646.93, 614.90 652.77, 619.90 658.60 C 624.90 664.43, 633.57 672.10, 637.90 675.60 C 642.23 679.10, 642.90 678.60, 645.90 679.60 C 648.90 680.60, 651.57 681.77, 655.90 681.60 C 660.23 681.43, 666.07 680.93, 671.90 678.60 C 677.73 676.27, 683.57 673.43, 690.90 667.60 C 698.23 661.77, 708.90 651.43, 715.90 643.60 C 722.90 635.77, 726.23 631.60, 732.90 620.60 C 739.57 609.60, 750.07 590.77, 755.90 577.60 C 761.73 564.43, 765.90 543.60, 767.90 541.60 C 769.90 539.60, 768.57 555.60, 767.90 565.60 C 767.23 575.60, 766.40 587.93, 763.90 601.60 C 761.40 615.27, 756.73 634.93, 752.90 647.60 C 749.07 660.27, 745.23 668.10, 740.90 677.60 C 736.57 687.10, 732.73 695.10, 726.90 704.60 C 721.07 714.10, 712.23 726.27, 705.90 734.60 C 699.57 742.93, 695.90 747.27, 688.90 754.60 C 681.90 761.93, 673.90 770.27, 663.90 778.60 C 653.90 786.93, 633.90 802.93, 628.90 804.60 C 623.90 806.27, 633.07 794.10, 633.90 788.60 C 634.73 783.10, 634.40 776.27, 633.90 771.60 C 633.40 766.93, 632.90 764.77, 630.90 760.60 C 628.90 756.43, 629.57 755.43, 621.90 746.60 C 614.23 737.77, 593.40 717.60, 584.90 707.60 C 576.40 697.60, 575.23 694.77, 570.90 686.60 C 566.57 678.43, 561.40 663.27, 558.90 658.60 C 556.40 653.93, 557.40 655.93, 555.90 658.60 C 554.40 661.27, 551.57 668.77, 549.90 674.60 C 548.23 680.43, 546.57 684.77, 545.90 693.60 C 545.23 702.43, 545.07 717.77, 545.90 727.60 C 546.73 737.43, 548.90 744.93, 550.90 752.60 C 552.90 760.27, 553.73 764.77, 557.90 773.60 C 562.07 782.43, 571.73 797.43, 575.90 805.60 C 580.07 813.77, 581.40 817.77, 582.90 822.60 C 584.40 827.43, 584.73 829.60, 584.90 834.60 C 585.07 839.60, 585.40 844.77, 583.90 852.60 C 582.40 860.43, 579.40 872.10, 575.90 881.60 C 572.40 891.10, 568.23 899.93, 562.90 909.60 C 557.57 919.27, 552.23 928.27, 543.90 939.60 C 535.57 950.93, 521.40 974.93, 512.90 977.60 C 504.40 980.27, 501.23 966.60, 492.90 955.60 C 484.57 944.60, 470.40 924.27, 462.90 911.60 C 455.40 898.93, 451.73 890.10, 447.90 879.60 C 444.07 869.10, 441.07 857.77, 439.90 848.60 C 438.73 839.43, 440.07 830.60, 440.90 824.60 C 441.73 818.60, 440.57 821.27, 444.90 812.60 C 449.23 803.93, 462.23 782.10, 466.90 772.60 C 471.57 763.10, 471.07 762.43, 472.90 755.60 C 474.73 748.77, 477.07 742.10, 477.90 731.60 C 478.73 721.10, 478.40 701.77, 477.90 692.60 C 477.40 683.43, 476.57 682.27, 474.90 676.60 C 473.23 670.93, 469.57 661.60, 467.90 658.60 C 466.23 655.60, 466.07 656.43, 464.90 658.60 C 463.73 660.77, 464.57 664.27, 460.90 671.60 C 457.23 678.93, 448.90 693.77, 442.90 702.60 C 436.90 711.43, 431.90 716.93, 424.90 724.60 C 417.90 732.27, 406.23 742.27, 400.90 748.60 C 395.57 754.93, 394.73 758.27, 392.90 762.60 C 391.07 766.93, 390.40 770.77, 389.90 774.60 C 389.40 778.43, 388.90 780.60, 389.90 785.60 C 390.90 790.60, 398.73 804.10, 395.90 804.60 C 393.07 805.10, 379.90 793.93, 372.90 788.60 C 365.90 783.27, 360.57 778.77, 353.90 772.60 C 347.23 766.43, 340.73 760.60, 332.90 751.60 C 325.07 742.60, 314.07 728.77, 306.90 718.60 C 299.73 708.43, 294.23 698.43, 289.90 690.60 C 285.57 682.77, 284.23 679.77, 280.90 671.60 C 277.57 663.43, 273.07 651.93, 269.90 641.60 C 266.73 631.27, 264.07 621.27, 261.90 609.60 C 259.73 597.93, 257.73 582.77, 256.90 571.60 C 256.07 560.43, 255.07 541.93, 256.90 542.60 C 258.73 543.27, 262.23 562.77, 267.90 575.60 C 273.57 588.43, 283.57 607.60, 290.90 619.60 C 298.23 631.60, 306.07 640.60, 311.90 647.60 C 317.73 654.60, 320.57 657.10, 325.90 661.60 C 331.23 666.10, 339.07 671.60, 343.90 674.60 C 348.73 677.60, 351.07 678.43, 354.90 679.60 C 358.73 680.77, 362.57 681.77, 366.90 681.60 C 371.23 681.43, 377.40 679.77, 380.90 678.60 C 384.40 677.43, 384.57 677.27, 387.90 674.60 C 391.23 671.93, 396.07 668.43, 400.90 662.60 C 405.73 656.77, 412.90 646.60, 416.90 639.60 C 420.90 632.60, 426.90 627.10, 424.90 620.60 C 422.90 614.10, 410.57 607.43, 404.90 600.60 C 399.23 593.77, 395.23 588.10, 390.90 579.60 C 386.57 571.10, 381.73 559.27, 378.90 549.60 C 376.07 539.93, 374.40 531.93, 373.90 521.60 C 373.40 511.27, 373.90 498.60, 375.90 487.60 C 377.90 476.60, 382.73 463.77, 385.90 455.60 C 389.07 447.43, 391.40 444.27, 394.90 438.60 C 398.40 432.93, 401.90 427.43, 406.90 421.60 C 411.90 415.77, 423.90 411.27, 424.90 403.60 C 425.90 395.93, 416.57 382.77, 412.90 375.60 C 409.23 368.43, 407.40 365.93, 402.90 360.60 C 398.40 355.27, 391.40 347.60, 385.90 343.60 C 380.40 339.60, 375.23 337.60, 369.90 336.60 C 364.57 335.60, 360.23 335.60, 353.90 337.60 C 347.57 339.60, 339.23 343.43, 331.90 348.60 C 324.57 353.77, 317.40 360.10, 309.90 368.60 C 302.40 377.10, 293.73 388.60, 286.90 399.60 C 280.07 410.60, 274.07 422.27, 268.90 434.60 C 263.73 446.93, 258.07 474.43, 255.90 473.60 C 253.73 472.77, 254.90 443.93, 255.90 429.60 C 256.90 415.27, 259.07 400.77, 261.90 387.60 C 264.73 374.43, 268.73 361.77, 272.90 350.60 C 277.07 339.43, 282.07 329.60, 286.90 320.60 C 291.73 311.60, 295.90 304.93, 301.90 296.60 C 307.90 288.27, 314.57 279.60, 322.90 270.60 C 331.23 261.60, 340.73 251.93, 351.90 242.60 C 363.07 233.27, 383.07 219.43, 389.90 214.60 C 396.73 209.77, 393.57 210.43, 392.90 213.60 C 392.23 216.77, 387.07 227.60, 385.90 233.60 C 384.73 239.60, 385.40 244.93, 385.90 249.60 C 386.40 254.27, 387.57 257.93, 388.90 261.60 C 390.23 265.27, 385.73 262.27, 393.90 271.60 C 402.07 280.93, 428.07 306.27, 437.90 317.60 C 447.73 328.93, 449.07 332.93, 452.90 339.60 C 456.73 346.27, 459.23 354.27, 460.90 357.60 C 462.57 360.93, 462.07 359.93, 462.90 359.60 C 463.73 359.27, 463.90 361.77, 465.90 355.60 C 467.90 349.43, 473.57 334.43, 474.90 322.60 C 476.23 310.77, 475.40 295.77, 473.90 284.60 C 472.40 273.43, 471.57 268.43, 465.90 255.60 C 460.23 242.77, 444.90 217.93, 439.90 207.60 C 434.90 197.27, 436.57 199.10, 435.90 193.60 C 435.23 188.10, 434.73 182.27, 435.90 174.60 C 437.07 166.93, 438.57 158.60, 442.90 147.60 C 447.23 136.60, 455.73 119.60, 461.90 108.60 C 468.07 97.60, 471.57 92.43, 479.90 81.60 C 488.23 70.77, 506.57 49.93, 511.90 43.60 C 517.23 37.27, 508.07 39.27, 511.90 43.60 Z M 511.90 276.60 C 514.07 295.60, 522.40 371.27, 524.90 390.60 C 527.40 409.93, 523.40 391.77, 526.90 392.60 C 530.40 393.43, 538.73 393.43, 545.90 395.60 C 553.07 397.77, 562.57 401.60, 569.90 405.60 C 577.23 409.60, 584.23 414.93, 589.90 419.60 C 595.57 424.27, 599.57 428.43, 603.90 433.60 C 608.23 438.77, 612.73 445.43, 615.90 450.60 C 619.07 455.77, 620.90 459.93, 622.90 464.60 C 624.90 469.27, 626.40 472.93, 627.90 478.60 C 629.40 484.27, 631.23 490.77, 631.90 498.60 C 632.57 506.43, 632.40 518.27, 631.90 525.60 C 631.40 532.93, 630.73 536.10, 628.90 542.60 C 627.07 549.10, 624.40 557.43, 620.90 564.60 C 617.40 571.77, 613.57 578.43, 607.90 585.60 C 602.23 592.77, 593.07 602.10, 586.90 607.60 C 580.73 613.10, 578.07 614.93, 570.90 618.60 C 563.73 622.27, 551.57 627.10, 543.90 629.60 C 536.23 632.10, 530.23 612.60, 524.90 633.60 C 519.57 654.60, 516.23 755.60, 511.90 755.60 C 507.57 755.60, 504.40 654.60, 498.90 633.60 C 493.40 612.60, 486.57 632.10, 478.90 629.60 C 471.23 627.10, 460.57 622.77, 452.90 618.60 C 445.23 614.43, 438.23 608.93, 432.90 604.60 C 427.57 600.27, 424.73 597.10, 420.90 592.60 C 417.07 588.10, 413.23 582.93, 409.90 577.60 C 406.57 572.27, 403.40 566.27, 400.90 560.60 C 398.40 554.93, 396.57 550.10, 394.90 543.60 C 393.23 537.10, 391.57 528.27, 390.90 521.60 C 390.23 514.93, 390.23 510.43, 390.90 503.60 C 391.57 496.77, 391.90 489.77, 394.90 480.60 C 397.90 471.43, 404.73 456.43, 408.90 448.60 C 413.07 440.77, 415.40 438.77, 419.90 433.60 C 424.40 428.43, 430.57 422.10, 435.90 417.60 C 441.23 413.10, 444.40 410.43, 451.90 406.60 C 459.40 402.77, 473.07 397.10, 480.90 394.60 C 488.73 392.10, 493.73 411.27, 498.90 391.60 C 504.07 371.93, 509.73 295.77, 511.90 276.60 C 514.07 257.43, 509.73 257.60, 511.90 276.60 Z"
+            {/* Ambient Sun Corona Glow */}
+            <div
+              className={`absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl pointer-events-none ${
+                sunMode === "luminous" ? "bg-white/10" : "bg-[#00F0FF]/10"
+              }`}
             />
-            <g fill="#00F0FF" opacity="0.6">
-              <path d="M 490.90 412.60 C 491.40 412.60, 493.40 408.77, 493.90 412.60 C 494.40 416.43, 494.07 431.60, 493.90 435.60 C 493.73 439.60, 493.57 436.43, 492.90 436.60 C 492.23 436.77, 492.23 435.93, 489.90 436.60 C 487.57 437.27, 483.57 438.10, 478.90 440.60 C 474.23 443.10, 466.90 447.43, 461.90 451.60 C 456.90 455.77, 451.90 461.93, 448.90 465.60 C 445.90 469.27, 445.57 470.27, 443.90 473.60 C 442.23 476.93, 440.40 483.43, 438.90 485.60 C 437.40 487.77, 435.90 486.60, 434.90 486.60 C 433.90 486.60, 433.40 485.60, 432.90 485.60 C 432.40 485.60, 434.57 486.43, 431.90 486.60 C 429.23 486.77, 419.57 486.77, 416.90 486.60 C 414.23 486.43, 415.73 487.27, 415.90 485.60 C 416.07 483.93, 415.90 481.43, 417.90 476.60 C 419.90 471.77, 424.90 461.77, 427.90 456.60 C 430.90 451.43, 432.40 449.60, 435.90 445.60 C 439.40 441.60, 445.40 435.77, 448.90 432.60 C 452.40 429.43, 453.73 428.60, 456.90 426.60 C 460.07 424.60, 462.23 422.93, 467.90 420.60 C 473.57 418.27, 487.07 413.93, 490.90 412.60 C 494.73 411.27, 490.40 412.60, 490.90 412.60 Z" />
-              <path d="M 529.90 412.60 C 531.23 412.77, 534.23 412.60, 537.90 413.60 C 541.57 414.60, 545.73 415.43, 551.90 418.60 C 558.07 421.77, 568.40 427.60, 574.90 432.60 C 581.40 437.60, 587.40 444.77, 590.90 448.60 C 594.40 452.43, 593.90 452.43, 595.90 455.60 C 597.90 458.77, 600.73 462.60, 602.90 467.60 C 605.07 472.60, 608.07 482.43, 608.90 485.60 C 609.73 488.77, 609.90 486.43, 607.90 486.60 C 605.90 486.77, 598.90 486.77, 596.90 486.60 C 594.90 486.43, 597.57 485.60, 595.90 485.60 C 594.23 485.60, 590.23 489.77, 586.90 486.60 C 583.57 483.43, 580.07 472.43, 575.90 466.60 C 571.73 460.77, 566.40 455.60, 561.90 451.60 C 557.40 447.60, 552.90 444.93, 548.90 442.60 C 544.90 440.27, 541.07 438.77, 537.90 437.60 C 534.73 436.43, 531.23 439.77, 529.90 435.60 C 528.57 431.43, 529.90 416.43, 529.90 412.60 C 529.90 408.77, 528.57 412.43, 529.90 412.60 Z" />
-              <path d="M 415.90 536.60 C 419.57 536.60, 433.23 534.27, 437.90 536.60 C 442.57 538.93, 441.07 545.77, 443.90 550.60 C 446.73 555.43, 452.07 562.10, 454.90 565.60 C 457.73 569.10, 457.23 568.77, 460.90 571.60 C 464.57 574.43, 471.40 579.77, 476.90 582.60 C 482.40 585.43, 491.07 583.93, 493.90 588.60 C 496.73 593.27, 494.07 606.77, 493.90 610.60 C 493.73 614.43, 493.90 611.60, 492.90 611.60 C 491.90 611.60, 491.23 611.60, 487.90 610.60 C 484.57 609.60, 478.40 608.10, 472.90 605.60 C 467.40 603.10, 459.57 598.60, 454.90 595.60 C 450.23 592.60, 447.90 590.27, 444.90 587.60 C 441.90 584.93, 440.23 583.77, 436.90 579.60 C 433.57 575.43, 428.07 567.93, 424.90 562.60 C 421.73 557.27, 419.57 551.77, 417.90 547.60 C 416.23 543.43, 415.23 539.43, 414.90 537.60 C 414.57 535.77, 415.73 536.77, 415.90 536.60 C 416.07 536.43, 412.23 536.60, 415.90 536.60 Z" />
-              <path d="M 588.90 536.60 C 592.07 536.60, 604.57 536.43, 607.90 536.60 C 611.23 536.77, 609.07 535.93, 608.90 537.60 C 608.73 539.27, 608.07 543.10, 606.90 546.60 C 605.73 550.10, 604.40 553.93, 601.90 558.60 C 599.40 563.27, 595.57 569.77, 591.90 574.60 C 588.23 579.43, 583.57 584.10, 579.90 587.60 C 576.23 591.10, 574.57 592.60, 569.90 595.60 C 565.23 598.60, 556.73 603.27, 551.90 605.60 C 547.07 607.93, 544.40 608.60, 540.90 609.60 C 537.40 610.60, 532.73 611.43, 530.90 611.60 C 529.07 611.77, 530.07 614.43, 529.90 610.60 C 529.73 606.77, 527.40 593.10, 529.90 588.60 C 532.40 584.10, 539.57 586.27, 544.90 583.60 C 550.23 580.93, 556.73 576.93, 561.90 572.60 C 567.07 568.27, 572.90 561.10, 575.90 557.60 C 578.90 554.10, 578.23 554.93, 579.90 551.60 C 581.57 548.27, 584.40 540.10, 585.90 537.60 C 587.40 535.10, 588.40 536.77, 588.90 536.60 C 589.40 536.43, 585.73 536.60, 588.90 536.60 Z" />
-            </g>
-          </svg>
-        </div>
 
-        {/* Hero Testing Center Workspace */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-auto py-16 max-w-4xl mx-auto">
-          {/* Centered Prototype Emblem */}
-          <div className="w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] md:w-[260px] md:h-[260px] mb-6 sm:mb-8 flex justify-center items-center mx-auto">
+            <img
+              src={sunMode === "luminous" ? "/hero/sun_luminous.png" : "/hero/sun.png"}
+              alt="Sun with Wispy Cloud Streaks"
+              className={`w-[320px] sm:w-[460px] md:w-[540px] h-auto object-contain filter ${
+                sunMode === "luminous"
+                  ? "drop-shadow(0 0 45px rgba(255,255,255,0.4)) opacity-95"
+                  : "drop-shadow(0 0 30px rgba(0,240,255,0.25)) opacity-90"
+              }`}
+            />
+          </div>
+        )}
+
+        {/* ------------------------------------------------------------ */}
+        {/* PLANE 1 (AVIAN): Flock of Soaring Black Birds                */}
+        {/* ------------------------------------------------------------ */}
+        {showBirds && (
+          <div
+            className="absolute top-[16%] sm:top-[18%] left-1/2 -translate-x-1/2 pointer-events-none will-change-transform z-8 flex items-center justify-center w-full max-w-[1200px]"
+            style={{
+              transform: `translate3d(calc(-50% + ${birdsX}px), ${birdsY}px, 0)`,
+              transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
+            }}
+          >
+            <div className="animate-bird-glide w-full flex justify-center">
+              <img
+                src="/hero/birds.png"
+                alt="Flock of Soaring Black Birds"
+                className="w-[85%] sm:w-[75%] md:w-[65%] max-w-[1100px] h-auto object-contain filter drop-shadow(0 4px 14px rgba(0,0,0,0.85)) opacity-95"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------------------------------------ */}
+        {/* PLANE 2 (BACK): Misty Layered Mountain Peaks (100% OPAQUE)   */}
+        {/* ------------------------------------------------------------ */}
+        {showMountains && (
+          <div
+            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-10 flex items-end justify-center"
+            style={{
+              transform: `translate3d(${mountainX}px, ${mountainY}px, 0) scale(1.04)`,
+              transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
+            }}
+          >
+            <img
+              src="/hero/mountains.png"
+              alt="Misty Layered Mountain Peaks"
+              className="w-full max-w-[2400px] h-auto max-h-[75vh] object-contain object-bottom filter contrast-110 drop-shadow(0 0 40px rgba(0,0,0,0.8)) opacity-100"
+            />
+          </div>
+        )}
+
+        {/* ------------------------------------------------------------ */}
+        {/* BRAND IDENTITY (CAN BE SANDWICHED OR OVERLAYED)             */}
+        {/* ------------------------------------------------------------ */}
+        <div
+          className={`absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none will-change-transform ${
+            sandwichMode ? "z-25" : "z-40"
+          }`}
+          style={{
+            transform: `translate3d(${brandX}px, ${brandY}px, 0)`,
+            transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
+          }}
+        >
+          {/* Centered Master Emblem */}
+          <div className="w-[170px] h-[170px] sm:w-[210px] sm:h-[210px] md:w-[240px] md:h-[240px] mb-4 sm:mb-6 flex justify-center items-center mx-auto filter drop-shadow(0 0 35px rgba(0,240,255,0.35))">
             <VeghEmblem
-              size={260}
-              className="w-full h-full max-w-[260px] max-h-[260px]"
+              size={240}
+              className="w-full h-full max-w-[240px] max-h-[240px]"
               isIgnited={true}
               interactive={true}
             />
           </div>
 
-          {/* Prototype Title */}
-          <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-display uppercase tracking-tight text-white leading-none">
+          {/* App Title */}
+          <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[11rem] font-black font-display uppercase tracking-tight text-white leading-none drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]">
             VEGH
           </h1>
 
-          {/* Prototype Sub-headline */}
-          <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-[#777777] mt-3 sm:mt-4 leading-none">
+          {/* Primary Tagline */}
+          <p className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-[#888888] mt-2 sm:mt-3 leading-none drop-shadow-[0_10px_20px_rgba(0,0,0,0.9)]">
             BE VAGUE.
           </p>
 
-          {/* Prototype Sandbox Prompt */}
-          <div className="mt-8 px-4 py-2 rounded-full border border-white/20 bg-white/5 backdrop-blur font-mono text-xs text-[#00F0FF] tracking-widest uppercase flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF]" />
-            <span>HERO LAB READY FOR EXPERIMENTATION</span>
-          </div>
+          {/* Supporting Tagline */}
+          <p className="font-mono text-xs sm:text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-4 sm:mt-6 font-medium drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)]">
+            THE WORLD IS YOUR UNFINISHED MAP.
+          </p>
         </div>
-      </section>
+
+        {/* ------------------------------------------------------------ */}
+        {/* PLANE 3 (MIDDLE): Monochrome Mountain River Reflection        */}
+        {/* ------------------------------------------------------------ */}
+        {showRiver && (
+          <div
+            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-20 flex items-end justify-center"
+            style={{
+              transform: `translate3d(${riverX}px, ${riverY}px, 0) scale(1.06)`,
+              transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
+            }}
+          >
+            <img
+              src="/hero/river.png"
+              alt="Monochrome Mountain River Reflection"
+              className="w-full max-w-[2400px] h-auto max-h-[65vh] object-contain object-bottom filter brightness-105 contrast-110"
+            />
+          </div>
+        )}
+
+        {/* ------------------------------------------------------------ */}
+        {/* PLANE 4 (FOREGROUND): Black Pine Forest Silhouette in Valley */}
+        {/* ------------------------------------------------------------ */}
+        {showTrees && (
+          <div
+            className="absolute inset-x-0 bottom-0 pointer-events-none will-change-transform z-30 flex items-end justify-center"
+            style={{
+              transform: `translate3d(${treeX}px, ${treeY}px, 0) scale(1.08)`,
+              transition: motionIntensity === 0 ? "transform 0.4s ease-out" : "none",
+            }}
+          >
+            <img
+              src="/hero/trees.png"
+              alt="Black Pine Forest Silhouette in Valley"
+              className="w-full max-w-[2400px] h-auto max-h-[58vh] object-contain object-bottom filter drop-shadow(0 -15px 30px rgba(0,0,0,0.95))"
+            />
+          </div>
+        )}
+
+        {/* Bottom Vignette to merge seamlessly into black base */}
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none z-35" />
+      </div>
+
+      {/* Bottom Telemetry Status Line */}
+      <footer className="fixed bottom-4 left-6 right-6 z-40 flex items-center justify-between font-mono text-[11px] tracking-[0.25em] text-white/50 uppercase pointer-events-none">
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF]" />
+          <span>DEPTH MATRIX: [ P0: SUN // P1: BIRDS // P2: MTNS // P3: RIVER // P4: TREES ]</span>
+        </div>
+        <div className="hidden sm:block">
+          <span>PARALLAX DRIFT: X: {mousePos.x.toFixed(2)} | Y: {mousePos.y.toFixed(2)}</span>
+        </div>
+      </footer>
     </main>
   );
 }
-
