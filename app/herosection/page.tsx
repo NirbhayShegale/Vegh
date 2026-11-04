@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import VeghEmblem from "@/components/VeghEmblem";
+import AtmosphericWeatherFX from "@/components/AtmosphericWeatherFX";
 
 export default function SceneryHeroTestPage() {
   // Device viewport detection for responsive defaults
@@ -23,6 +24,12 @@ export default function SceneryHeroTestPage() {
   const [motionIntensity, setMotionIntensity] = useState<number>(1.0); // 0 (Off), 0.5 (Subtle), 1.0 (Standard), 1.8 (Dramatic)
   const [brandUIStyle, setBrandUIStyle] = useState<"glass" | "vignette" | "none">("glass");
   const [showControls, setShowControls] = useState(true);
+
+  // Atmospheric Weather FX states (Anime Rain Droplets & Lightning)
+  const [rainMode, setRainMode] = useState<"off" | "anime" | "cinematic" | "storm">("anime");
+  const [rainSpeed, setRainSpeed] = useState<"slow" | "cinematic" | "normal">("cinematic");
+  const [lightningMode, setLightningMode] = useState<"off" | "ambient" | "rare" | "dramatic">("ambient");
+  const manualLightningRef = useRef<(() => void) | null>(null);
 
   // Detect viewport for mobile defaults
   useEffect(() => {
@@ -358,6 +365,90 @@ export default function SceneryHeroTestPage() {
             </div>
           </div>
 
+          {/* Atmospheric Anime Weather FX Controls */}
+          <div className="pt-2 mb-3 border-t border-white/10">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[#00F0FF] text-[10px] uppercase font-bold tracking-wider">
+                Anime Weather FX
+              </span>
+              <button
+                onClick={() => manualLightningRef.current?.()}
+                className="text-[9px] px-2 py-0.5 rounded bg-[#00F0FF]/15 border border-[#00F0FF]/40 text-[#00F0FF] hover:bg-[#00F0FF]/25 font-bold uppercase transition-all"
+              >
+                ⚡ Strike
+              </button>
+            </div>
+
+            {/* Rain Drops Mode */}
+            <div className="mb-2">
+              <div className="flex justify-between text-[9px] text-white/50 uppercase mb-1">
+                <span>Rain Drops</span>
+                <span className="text-white/80">{rainMode}</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {(["off", "anime", "cinematic", "storm"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => setRainMode(mode)}
+                    className={`py-0.5 text-[9px] rounded border capitalize transition-colors ${
+                      rainMode === mode
+                        ? "bg-white text-black font-bold border-white"
+                        : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Rain Speed */}
+            <div className="mb-2">
+              <div className="flex justify-between text-[9px] text-white/50 uppercase mb-1">
+                <span>Drop Speed</span>
+                <span className="text-white/80">{rainSpeed}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {(["slow", "cinematic", "normal"] as const).map((spd) => (
+                  <button
+                    key={spd}
+                    onClick={() => setRainSpeed(spd)}
+                    className={`py-0.5 text-[9px] rounded border capitalize transition-colors ${
+                      rainSpeed === spd
+                        ? "bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF] font-bold"
+                        : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {spd}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Lightning Mode */}
+            <div className="mb-2">
+              <div className="flex justify-between text-[9px] text-white/50 uppercase mb-1">
+                <span>Ambient Lightning</span>
+                <span className="text-white/80">{lightningMode}</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {(["off", "rare", "ambient", "dramatic"] as const).map((lmode) => (
+                  <button
+                    key={lmode}
+                    onClick={() => setLightningMode(lmode)}
+                    className={`py-0.5 text-[9px] rounded border capitalize transition-colors ${
+                      lightningMode === lmode
+                        ? "bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF] font-bold"
+                        : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {lmode}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Motion Intensity Knobs */}
           <div className="pt-2 border-t border-white/10">
             <div className="flex justify-between items-center mb-1 text-[10px] text-white/50 uppercase">
@@ -389,6 +480,14 @@ export default function SceneryHeroTestPage() {
       <div className="relative w-full h-screen overflow-hidden flex items-center justify-center">
         {/* Ambient Top Dusk Gradient / Sky Glow */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#080B10] via-[#050608] to-black pointer-events-none z-0" />
+
+        {/* Atmospheric Weather FX Engine (Anime Rain Droplets & Lightning) */}
+        <AtmosphericWeatherFX
+          rainMode={rainMode}
+          rainSpeed={rainSpeed}
+          lightningMode={lightningMode}
+          manualTriggerRef={manualLightningRef}
+        />
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 0 (CELESTIAL): Sun with Wispy Clouds                     */}
