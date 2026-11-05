@@ -277,11 +277,11 @@ export default function HeroSection({
 
             {/* Supporting Tagline Flanked by Minimalist Hairlines */}
             <div className="flex items-center gap-2 sm:gap-4 mt-2.5 sm:mt-3 md:mt-5 select-none">
-              <div className="w-4 sm:w-10 h-[1px] bg-gradient-to-r from-transparent to-white/40" />
+              <div className="w-4 sm:w-10 h-px bg-gradient-to-r from-white/0 to-white/40" />
               <p className="font-mono text-[9.5px] sm:text-xs md:text-sm tracking-[0.25em] sm:tracking-[0.3em] uppercase text-white font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                 THE WORLD IS YOUR UNFINISHED MAP.
               </p>
-              <div className="w-4 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
+              <div className="w-4 sm:w-10 h-px bg-gradient-to-l from-white/0 to-white/40" />
             </div>
 
             {/* Minimalist 6px Launching Soon Element (Interactive Click-to-Strike) */}
