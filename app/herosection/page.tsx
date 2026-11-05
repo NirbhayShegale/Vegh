@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import VeghEmblem from "@/components/VeghEmblem";
 import AtmosphericWeatherFX from "@/components/AtmosphericWeatherFX";
@@ -30,6 +30,52 @@ export default function SceneryHeroTestPage() {
   const [rainSpeed, setRainSpeed] = useState<"slow" | "cinematic" | "normal">("cinematic");
   const [lightningMode, setLightningMode] = useState<"off" | "ambient" | "rare" | "dramatic">("ambient");
   const manualLightningRef = useRef<(() => void) | null>(null);
+  const manualTargetStrikeRef = useRef<((forcedColor?: "cyan" | "yellow") => void) | null>(null);
+
+  // Launching Soon Badge & Cinematic Dark Vignette States
+  const [badgeState, setBadgeState] = useState<"idle" | "ignited" | "cooling">("idle");
+  const [badgeColor, setBadgeColor] = useState<"cyan" | "yellow">("cyan");
+  const [isVignetteActive, setIsVignetteActive] = useState<boolean>(false);
+  const [vignetteDarkness, setVignetteDarkness] = useState<number>(0.85);
+  const [targetStrikeProbability, setTargetStrikeProbability] = useState<number>(0.35);
+  const badgeRef = useRef<HTMLDivElement | null>(null);
+  const isCooldownLocked = useRef<boolean>(false);
+
+  // Calculate pixel-exact viewport center of the badge for canvas lightning targeting
+  const getBadgeTarget = useCallback(() => {
+    if (!badgeRef.current) return null;
+    const rect = badgeRef.current.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+  }, []);
+
+  // Kinetic lightning impact handler with extended shine time
+  const handleTargetStrikeImpact = useCallback((color: "cyan" | "yellow" = "cyan") => {
+    setBadgeColor(color);
+    setBadgeState("ignited");
+    setIsVignetteActive(true);
+
+    // Extended peak shine hold: 2200ms
+    setTimeout(() => {
+      setBadgeState("cooling");
+      setIsVignetteActive(false);
+    }, 2200);
+
+    // Smooth transition back to stealth black: 1800ms later (total 4000ms)
+    setTimeout(() => {
+      setBadgeState("idle");
+      isCooldownLocked.current = false;
+    }, 4000);
+  }, []);
+
+  // Interactive Click-to-Strike with cooldown timeout protection
+  const handleBadgeClick = useCallback(() => {
+    if (isCooldownLocked.current || badgeState !== "idle") return;
+    isCooldownLocked.current = true;
+    manualTargetStrikeRef.current?.();
+  }, [badgeState]);
 
   // Detect viewport for mobile defaults
   useEffect(() => {
@@ -449,6 +495,94 @@ export default function SceneryHeroTestPage() {
             </div>
           </div>
 
+          {/* Launching Soon Kinetic Engine HUD */}
+          <div className="pt-2 mb-3 border-t border-white/10">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[#00F0FF] text-[10px] font-bold uppercase tracking-wider">
+                ⚡ Launching Soon Engine
+              </span>
+              <div className="flex gap-1">
+                <button
+                  onClick={() => manualTargetStrikeRef.current?.("cyan")}
+                  className="px-1.5 py-0.5 bg-[#00F0FF] text-black font-bold text-[8.5px] rounded uppercase hover:bg-white transition-all shadow-[0_0_8px_#00F0FF]"
+                  title="Force Cyan Lightning Strike"
+                >
+                  Cyan
+                </button>
+                <button
+                  onClick={() => manualTargetStrikeRef.current?.("yellow")}
+                  className="px-1.5 py-0.5 bg-[#FFE600] text-black font-bold text-[8.5px] rounded uppercase hover:bg-white transition-all shadow-[0_0_8px_#FFE600]"
+                  title="Force Rare Yellow Lightning Strike"
+                >
+                  Yellow
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center text-[9px] text-white/50 mb-1">
+              <span>Badge State</span>
+              <span
+                className={`font-mono font-bold uppercase ${
+                  badgeState === "ignited"
+                    ? badgeColor === "yellow"
+                      ? "text-[#FFE600]"
+                      : "text-[#00F0FF]"
+                    : badgeState === "cooling"
+                    ? badgeColor === "yellow"
+                      ? "text-yellow-200"
+                      : "text-cyan-300"
+                    : "text-white/60"
+                }`}
+              >
+                [{badgeState}] {badgeState !== "idle" ? `(${badgeColor})` : "(Clickable)"}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center text-[9px] text-white/50 mb-1">
+              <span>Target Strike Rate</span>
+              <span className="text-white/80">
+                {Math.round(targetStrikeProbability * 100)}%
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1 mb-2">
+              {[0, 0.35, 0.70, 1.0].map((rate) => (
+                <button
+                  key={rate}
+                  onClick={() => setTargetStrikeProbability(rate)}
+                  className={`py-0.5 text-[9px] rounded border transition-colors ${
+                    targetStrikeProbability === rate
+                      ? "bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF] font-bold"
+                      : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                  }`}
+                >
+                  {rate === 0 ? "0%" : `${Math.round(rate * 100)}%`}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-between items-center text-[9px] text-white/50 mb-1">
+              <span>Vignette Darkness</span>
+              <span className="text-white/80">
+                {Math.round(vignetteDarkness * 100)}%
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {[0.5, 0.75, 0.90].map((dark) => (
+                <button
+                  key={dark}
+                  onClick={() => setVignetteDarkness(dark)}
+                  className={`py-0.5 text-[9px] rounded border transition-colors ${
+                    vignetteDarkness === dark
+                      ? "bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF] font-bold"
+                      : "bg-white/5 border-white/15 text-white/60 hover:text-white"
+                  }`}
+                >
+                  {dark === 0.5 ? "50%" : dark === 0.75 ? "75%" : "90%"}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Motion Intensity Knobs */}
           <div className="pt-2 border-t border-white/10">
             <div className="flex justify-between items-center mb-1 text-[10px] text-white/50 uppercase">
@@ -487,6 +621,10 @@ export default function SceneryHeroTestPage() {
           rainSpeed={rainSpeed}
           lightningMode={lightningMode}
           manualTriggerRef={manualLightningRef}
+          manualTargetStrikeRef={manualTargetStrikeRef}
+          getTargetPoint={getBadgeTarget}
+          targetStrikeProbability={targetStrikeProbability}
+          onTargetStrikeImpact={handleTargetStrikeImpact}
         />
 
         {/* ------------------------------------------------------------ */}
@@ -646,8 +784,39 @@ export default function SceneryHeroTestPage() {
               </p>
               <div className="w-4 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
             </div>
+
+            {/* Minimalist 6px Launching Soon Element (Interactive Click-to-Strike) */}
+            <button
+              type="button"
+              ref={badgeRef}
+              onClick={handleBadgeClick}
+              title={badgeState === "idle" ? "Click to summon lightning strike" : undefined}
+              className={`relative inline-flex items-center justify-center px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-[6px] font-display text-[11px] sm:text-xs font-semibold tracking-wide select-none transition-all duration-300 mt-3 sm:mt-4 md:mt-5 pointer-events-auto ${
+                badgeState === "ignited"
+                  ? badgeColor === "yellow"
+                    ? "bg-[#FFE600] text-black shadow-[0_0_35px_#FFE600,0_0_75px_rgba(255,230,0,0.85)] scale-[1.05] cursor-default"
+                    : "bg-[#00F0FF] text-black shadow-[0_0_35px_#00F0FF,0_0_70px_rgba(0,240,255,0.85)] scale-[1.04] cursor-default"
+                  : badgeState === "cooling"
+                  ? badgeColor === "yellow"
+                    ? "bg-[#ffea40] text-black shadow-[0_0_24px_rgba(255,230,0,0.5)] transition-colors duration-1000 cursor-default"
+                    : "bg-[#00e1f0] text-black shadow-[0_0_20px_rgba(0,240,255,0.5)] transition-colors duration-1000 cursor-default"
+                  : "bg-black/75 text-white/90 border border-white/15 backdrop-blur-md shadow-[0_4px_16px_rgba(0,0,0,0.6)] cursor-pointer hover:border-[#00F0FF]/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] hover:scale-[1.02] active:scale-95"
+              }`}
+            >
+              launching soon v.01
+            </button>
           </div>
         </div>
+
+        {/* Dynamic Dark Vignette Layer (Dims scenery when lightning strikes badge) */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-700 ease-out z-23"
+          style={{
+            opacity: isVignetteActive ? vignetteDarkness : 0,
+            background:
+              "radial-gradient(ellipse 55% 45% at 50% 50%, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0.95) 90%)",
+          }}
+        />
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 3 (MIDDLE): Monochrome Mountain River Reflection        */}

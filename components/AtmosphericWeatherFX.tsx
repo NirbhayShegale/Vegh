@@ -7,6 +7,10 @@ export interface AtmosphericWeatherFXProps {
   rainSpeed?: "slow" | "cinematic" | "normal";
   lightningMode?: "off" | "ambient" | "rare" | "dramatic";
   manualTriggerRef?: React.MutableRefObject<(() => void) | null>;
+  manualTargetStrikeRef?: React.MutableRefObject<((forcedColor?: "cyan" | "yellow") => void) | null>;
+  getTargetPoint?: () => { x: number; y: number } | null;
+  targetStrikeProbability?: number;
+  onTargetStrikeImpact?: (color: "cyan" | "yellow") => void;
   className?: string;
 }
 
@@ -35,15 +39,38 @@ export default function AtmosphericWeatherFX({
   rainSpeed = "cinematic",
   lightningMode = "ambient",
   manualTriggerRef,
+  manualTargetStrikeRef,
+  getTargetPoint,
+  targetStrikeProbability = 0.30,
+  onTargetStrikeImpact,
   className = "",
 }: AtmosphericWeatherFXProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [skyFlashOpacity, setSkyFlashOpacity] = useState<number>(0);
+  const [skyFlashColor, setSkyFlashColor] = useState<"cyan" | "yellow">("cyan");
 
   // Lightning state refs to avoid re-renders inside 60/120fps canvas loop
   const lightningPhase = useRef<number>(0); // 0 = idle, >0 = active flash sequence
   const lightningBranches = useRef<LightningBranch[]>([]);
+  const isTargetedStrike = useRef<boolean>(false);
+  const currentLightningColor = useRef<"cyan" | "yellow">("cyan");
   const nextLightningTime = useRef<number>(Date.now() + 8000);
+
+  // Keep callback and getter references fresh without restarting the canvas loop
+  const getTargetPointRef = useRef(getTargetPoint);
+  useEffect(() => {
+    getTargetPointRef.current = getTargetPoint;
+  }, [getTargetPoint]);
+
+  const onTargetStrikeImpactRef = useRef(onTargetStrikeImpact);
+  useEffect(() => {
+    onTargetStrikeImpactRef.current = onTargetStrikeImpact;
+  }, [onTargetStrikeImpact]);
+
+  const targetStrikeProbabilityRef = useRef(targetStrikeProbability);
+  useEffect(() => {
+    targetStrikeProbabilityRef.current = targetStrikeProbability;
+  }, [targetStrikeProbability]);
 
   // Speed multiplier derived from props
   const getSpeedMultiplier = useCallback(() => {
@@ -73,7 +100,7 @@ export default function AtmosphericWeatherFX({
     }
   }, [rainMode]);
 
-  // Procedural branched lightning generator
+  // Procedural branched ambient lightning generator
   const generateLightningBolt = useCallback((width: number, height: number) => {
     const branches: LightningBranch[] = [];
     // Start origin in upper cloud sky
@@ -123,26 +150,121 @@ export default function AtmosphericWeatherFX({
     return branches;
   }, []);
 
-  // Trigger strike handler
-  const triggerLightningStrike = useCallback(() => {
-    lightningPhase.current = 1;
-    // 1 in 2.5 chance of a visible procedural branched bolt
-    if (Math.random() < 0.42 && canvasRef.current) {
-      lightningBranches.current = generateLightningBolt(
-        canvasRef.current.width,
-        canvasRef.current.height
-      );
-    } else {
-      lightningBranches.current = [];
-    }
-  }, [generateLightningBolt]);
+  // Procedural targeted lightning generator that terminates directly at target
+  const generateTargetedLightningBolt = useCallback(
+    (width: number, height: number, target: { x: number; y: number }) => {
+      const branches: LightningBranch[] = [];
+      const startX = Math.max(40, Math.min(width - 40, target.x + (Math.random() - 0.5) * 140));
+      const startY = height * (0.02 + Math.random() * 0.06);
 
-  // Expose manual trigger to parent via ref
+      const segments = 8 + Math.floor(Math.random() * 4);
+      let currX = startX;
+      let currY = startY;
+      const dx = target.x - startX;
+      const dy = target.y - startY;
+
+      for (let i = 0; i < segments; i++) {
+        const progress = (i + 1) / segments;
+        const isLast = i === segments - 1;
+
+        const nextX = isLast
+          ? target.x
+          : startX + dx * progress + (Math.random() - 0.5) * Math.max(14, 46 * (1 - progress * 0.7));
+        const nextY = isLast
+          ? target.y
+          : startY + dy * progress + (Math.random() - 0.5) * 10;
+
+        branches.push({
+          x1: currX,
+          y1: currY,
+          x2: nextX,
+          y2: nextY,
+          width: Math.max(1.1, 3.4 - progress * 1.1),
+          opacity: 1.0,
+        });
+
+        // Organic aesthetic side forks
+        if (!isLast && Math.random() < 0.35) {
+          const forkAngle = (Math.random() - 0.5) * 1.3;
+          const forkLength = (35 + Math.random() * 45) * (1 - progress * 0.4);
+          let fCurrX = currX;
+          let fCurrY = currY;
+          for (let s = 0; s < 3; s++) {
+            const fNextX = fCurrX + Math.sin(forkAngle) * (forkLength / 3) + (Math.random() - 0.5) * 16;
+            const fNextY = fCurrY + Math.cos(forkAngle) * (forkLength / 3) + (Math.random() - 0.5) * 10;
+            branches.push({
+              x1: fCurrX,
+              y1: fCurrY,
+              x2: fNextX,
+              y2: fNextY,
+              width: Math.max(0.6, 1.6 - s * 0.4),
+              opacity: 0.85 - s * 0.2,
+            });
+            fCurrX = fNextX;
+            fCurrY = fNextY;
+          }
+        }
+
+        currX = nextX;
+        currY = nextY;
+      }
+
+      return branches;
+    },
+    []
+  );
+
+  // Trigger strike handler
+  const triggerLightningStrike = useCallback(
+    (forcedTargeted: boolean = false, forcedColor?: "cyan" | "yellow") => {
+      lightningPhase.current = 1;
+
+      // Determine lightning bolt color: 20% roll for rare electric yellow/gold, otherwise cyan
+      const isYellow = forcedColor ? forcedColor === "yellow" : Math.random() < 0.20;
+      const color: "cyan" | "yellow" = isYellow ? "yellow" : "cyan";
+      currentLightningColor.current = color;
+      setSkyFlashColor(color);
+
+      const target = getTargetPointRef.current ? getTargetPointRef.current() : null;
+      const prob = targetStrikeProbabilityRef.current ?? 0.30;
+      const willTarget = forcedTargeted || (target !== null && Math.random() < prob);
+
+      if (willTarget && target && canvasRef.current) {
+        isTargetedStrike.current = true;
+        lightningBranches.current = generateTargetedLightningBolt(
+          canvasRef.current.width,
+          canvasRef.current.height,
+          target
+        );
+      } else {
+        isTargetedStrike.current = false;
+        // 1 in 2.5 chance of a visible procedural branched ambient bolt
+        if (Math.random() < 0.42 && canvasRef.current) {
+          lightningBranches.current = generateLightningBolt(
+            canvasRef.current.width,
+            canvasRef.current.height
+          );
+        } else {
+          lightningBranches.current = [];
+        }
+      }
+    },
+    [generateLightningBolt, generateTargetedLightningBolt]
+  );
+
+  // Expose manual triggers to parent via refs
   useEffect(() => {
     if (manualTriggerRef) {
-      manualTriggerRef.current = triggerLightningStrike;
+      manualTriggerRef.current = () => triggerLightningStrike(false);
     }
   }, [manualTriggerRef, triggerLightningStrike]);
+
+  useEffect(() => {
+    if (manualTargetStrikeRef) {
+      manualTargetStrikeRef.current = (forcedColor?: "cyan" | "yellow") =>
+        triggerLightningStrike(true, forcedColor);
+    }
+  }, [manualTargetStrikeRef, triggerLightningStrike]);
 
   // Main Canvas & Particle Simulation Loop
   useEffect(() => {
@@ -306,6 +428,12 @@ export default function AtmosphericWeatherFX({
       if (lightningPhase.current > 0) {
         lightningPhase.current++;
         const p = lightningPhase.current;
+
+        // If this is a targeted strike, dispatch impact callback on contact frame with strike color
+        if (p === 2 && isTargetedStrike.current) {
+          onTargetStrikeImpactRef.current?.(currentLightningColor.current);
+        }
+
         let flashAlpha = 0;
 
         // Dual-pulse sequence (120ms flash -> pause -> 80ms secondary rebound)
@@ -320,6 +448,7 @@ export default function AtmosphericWeatherFX({
         } else {
           lightningPhase.current = 0;
           lightningBranches.current = [];
+          isTargetedStrike.current = false;
           flashAlpha = 0;
         }
 
@@ -328,11 +457,15 @@ export default function AtmosphericWeatherFX({
         // Draw procedural branched bolt on canvas
         if (lightningBranches.current.length > 0 && flashAlpha > 0.05) {
           ctx.save();
-          // Draw cyan outer halo glow
-          ctx.strokeStyle = `rgba(0, 240, 255, ${(flashAlpha * 0.8).toFixed(3)})`;
-          ctx.lineWidth = 3.5;
-          ctx.shadowColor = "#00F0FF";
-          ctx.shadowBlur = 12;
+          const isYellow = currentLightningColor.current === "yellow";
+
+          // Outer halo glow (Cyan or Rare Solar Gold/Yellow)
+          ctx.strokeStyle = isYellow
+            ? `rgba(255, 220, 0, ${(flashAlpha * 0.95).toFixed(3)})`
+            : `rgba(0, 240, 255, ${(flashAlpha * 0.8).toFixed(3)})`;
+          ctx.lineWidth = isYellow ? 4.2 : 3.5;
+          ctx.shadowColor = isYellow ? "#FFD700" : "#00F0FF";
+          ctx.shadowBlur = isYellow ? 16 : 12;
 
           for (const b of lightningBranches.current) {
             ctx.beginPath();
@@ -341,11 +474,13 @@ export default function AtmosphericWeatherFX({
             ctx.stroke();
           }
 
-          // Draw pure white core arc
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(flashAlpha * 1.2).toFixed(3)})`;
-          ctx.lineWidth = 1.2;
-          ctx.shadowBlur = 4;
-          ctx.shadowColor = "#ffffff";
+          // Core intense arc
+          ctx.strokeStyle = isYellow
+            ? `rgba(255, 255, 215, ${(flashAlpha * 1.3).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(flashAlpha * 1.2).toFixed(3)})`;
+          ctx.lineWidth = isYellow ? 1.4 : 1.2;
+          ctx.shadowBlur = 5;
+          ctx.shadowColor = isYellow ? "#FFF9C4" : "#ffffff";
 
           for (const b of lightningBranches.current) {
             ctx.beginPath();
@@ -383,7 +518,9 @@ export default function AtmosphericWeatherFX({
         style={{
           opacity: skyFlashOpacity,
           background:
-            "radial-gradient(ellipse 85% 65% at 55% 25%, rgba(210, 245, 255, 0.55) 0%, rgba(0, 240, 255, 0.22) 40%, rgba(5, 10, 18, 0.1) 80%, transparent 100%)",
+            skyFlashColor === "yellow"
+              ? "radial-gradient(ellipse 85% 65% at 55% 25%, rgba(255, 240, 160, 0.55) 0%, rgba(255, 215, 0, 0.25) 40%, rgba(25, 20, 5, 0.1) 80%, transparent 100%)"
+              : "radial-gradient(ellipse 85% 65% at 55% 25%, rgba(210, 245, 255, 0.55) 0%, rgba(0, 240, 255, 0.22) 40%, rgba(5, 10, 18, 0.1) 80%, transparent 100%)",
         }}
       />
 

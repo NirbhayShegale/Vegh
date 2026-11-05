@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import VeghEmblem from "./VeghEmblem";
 import AtmosphericWeatherFX from "./AtmosphericWeatherFX";
 
@@ -15,6 +15,50 @@ export default function HeroSection({
 }: HeroSectionProps) {
   // Device viewport detection for responsive defaults
   const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  // Launching Soon Badge & Cinematic Dark Vignette States
+  const [badgeState, setBadgeState] = useState<"idle" | "ignited" | "cooling">("idle");
+  const [badgeColor, setBadgeColor] = useState<"cyan" | "yellow">("cyan");
+  const [isVignetteActive, setIsVignetteActive] = useState<boolean>(false);
+  const badgeRef = useRef<HTMLButtonElement | null>(null);
+  const manualTargetStrikeRef = useRef<((forcedColor?: "cyan" | "yellow") => void) | null>(null);
+  const isCooldownLocked = useRef<boolean>(false);
+
+  // Calculate pixel-exact viewport center of the badge for canvas lightning targeting
+  const getBadgeTarget = useCallback(() => {
+    if (!badgeRef.current) return null;
+    const rect = badgeRef.current.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+  }, []);
+
+  // Kinetic lightning impact handler with extended shine time
+  const handleTargetStrikeImpact = useCallback((color: "cyan" | "yellow" = "cyan") => {
+    setBadgeColor(color);
+    setBadgeState("ignited");
+    setIsVignetteActive(true);
+
+    // Extended peak shine hold: 2200ms
+    setTimeout(() => {
+      setBadgeState("cooling");
+      setIsVignetteActive(false);
+    }, 2200);
+
+    // Smooth transition back to stealth black: 1800ms later (total 4000ms)
+    setTimeout(() => {
+      setBadgeState("idle");
+      isCooldownLocked.current = false;
+    }, 4000);
+  }, []);
+
+  // Interactive Click-to-Strike with cooldown timeout protection
+  const handleBadgeClick = useCallback(() => {
+    if (isCooldownLocked.current || badgeState !== "idle") return;
+    isCooldownLocked.current = true;
+    manualTargetStrikeRef.current?.();
+  }, [badgeState]);
 
   // Smooth mouse coordinates with linear interpolation
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -108,11 +152,15 @@ export default function HeroSection({
         {/* Ambient Top Dusk Gradient / Sky Glow */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#080B10] via-[#050608] to-black pointer-events-none z-0" />
 
-        {/* Atmospheric Weather FX Engine (Config: Rain Off, Dramatic Ambient Lightning) */}
+        {/* Atmospheric Weather FX Engine (Config: Rain Off, Dramatic Ambient Lightning + Targeted Strike) */}
         <AtmosphericWeatherFX
           rainMode="off"
           rainSpeed="normal"
           lightningMode="dramatic"
+          manualTargetStrikeRef={manualTargetStrikeRef}
+          getTargetPoint={getBadgeTarget}
+          targetStrikeProbability={0.35}
+          onTargetStrikeImpact={handleTargetStrikeImpact}
         />
 
         {/* ------------------------------------------------------------ */}
@@ -235,8 +283,39 @@ export default function HeroSection({
               </p>
               <div className="w-4 sm:w-10 h-[1px] bg-gradient-to-l from-transparent to-white/40" />
             </div>
+
+            {/* Minimalist 6px Launching Soon Element (Interactive Click-to-Strike) */}
+            <button
+              type="button"
+              ref={badgeRef}
+              onClick={handleBadgeClick}
+              title={badgeState === "idle" ? "Click to summon lightning strike" : undefined}
+              className={`relative inline-flex items-center justify-center px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-[6px] font-display text-[11px] sm:text-xs font-semibold tracking-wide select-none transition-all duration-300 mt-3 sm:mt-4 md:mt-5 pointer-events-auto ${
+                badgeState === "ignited"
+                  ? badgeColor === "yellow"
+                    ? "bg-[#FFE600] text-black shadow-[0_0_35px_#FFE600,0_0_75px_rgba(255,230,0,0.85)] scale-[1.05] cursor-default"
+                    : "bg-[#00F0FF] text-black shadow-[0_0_35px_#00F0FF,0_0_70px_rgba(0,240,255,0.85)] scale-[1.04] cursor-default"
+                  : badgeState === "cooling"
+                  ? badgeColor === "yellow"
+                    ? "bg-[#ffea40] text-black shadow-[0_0_24px_rgba(255,230,0,0.5)] transition-colors duration-1000 cursor-default"
+                    : "bg-[#00e1f0] text-black shadow-[0_0_20px_rgba(0,240,255,0.5)] transition-colors duration-1000 cursor-default"
+                  : "bg-black/75 text-white/90 border border-white/15 backdrop-blur-md shadow-[0_4px_16px_rgba(0,0,0,0.6)] cursor-pointer hover:border-[#00F0FF]/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] hover:scale-[1.02] active:scale-95"
+              }`}
+            >
+              launching soon v.01
+            </button>
           </div>
         </div>
+
+        {/* Dynamic Dark Vignette Layer (Dims scenery when lightning strikes badge) */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-700 ease-out z-23"
+          style={{
+            opacity: isVignetteActive ? 0.85 : 0,
+            background:
+              "radial-gradient(ellipse 55% 45% at 50% 50%, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0.95) 90%)",
+          }}
+        />
 
         {/* ------------------------------------------------------------ */}
         {/* PLANE 3 (MIDDLE): Monochrome Mountain River Reflection        */}
