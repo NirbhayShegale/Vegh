@@ -1,206 +1,85 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
+
+// =========================================================================
+// GOOGLE FORM REDIRECT CONFIGURATION
+// Replace the URL below with your actual Google Form link when ready.
+// =========================================================================
+export const GOOGLE_FORM_URL = "https://forms.gle/fdF2VFzquQFvfm1FA";
 
 export default function EarlyAccessForm() {
-  const [email, setEmail] = useState("");
-  const [handle, setHandle] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [signalId, setSignalId] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  // Check if previously registered in local storage
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("vegh_early_signal");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setSignalId(parsed.signalId);
-        setEmail(parsed.email);
-        setIsSubmitted(true);
-      }
-    } catch {
-      // Ignore local storage error
-    }
-  }, []);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg("");
-
-    if (!email || !email.includes("@") || !email.includes(".")) {
-      setErrorMsg("ENTER A VALID TRANSMISSION FREQUENCY (EMAIL).");
-      return;
-    }
-
-    setIsLoading(true);
-
-    // Simulate 500ms network verification
-    setTimeout(() => {
-      const randomCode =
-        "VGH-" + Math.floor(1000 + Math.random() * 9000);
-      const submissionData = {
-        email,
-        handle: handle.trim() ? handle.trim() : "OPERATIVE",
-        signalId: randomCode,
-        timestamp: new Date().toISOString(),
-      };
-
-      try {
-        localStorage.setItem(
-          "vegh_early_signal",
-          JSON.stringify(submissionData)
-        );
-      } catch {
-        // Safe fallback
-      }
-
-      setSignalId(randomCode);
-      setIsLoading(false);
-      setIsSubmitted(true);
-    }, 500);
-  };
-
-  const handleCopyCode = () => {
-    if (!signalId) return;
-    navigator.clipboard.writeText(signalId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleReset = () => {
-    localStorage.removeItem("vegh_early_signal");
-    setEmail("");
-    setHandle("");
-    setIsSubmitted(false);
-    setSignalId("");
-  };
-
   return (
     <section
       id="early-access"
-      className="relative min-h-[85vh] w-full flex flex-col justify-center items-center px-6 md:px-12 py-24 bg-black overflow-hidden border-t border-white/10 text-white"
+      className="relative min-h-[75vh] w-full flex flex-col justify-center items-center px-6 md:px-12 py-24 bg-black overflow-hidden border-t border-white/10 text-white select-none"
     >
+      {/* Background Subtle Gradient Glow */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,_rgba(0,240,255,0.06)_0%,_transparent_75%)] pointer-events-none" />
+
       <div className="relative z-10 max-w-xl w-full mx-auto text-center">
-        {/* Header Badges */}
-        <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full bg-black border border-white/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+        {/* Header Badge */}
+        <div className="inline-flex items-center gap-2 mb-4 px-3.5 py-1.5 rounded-full bg-black/80 border border-white/20 backdrop-blur-md">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF] animate-ping" />
           <span className="font-mono text-[10px] tracking-[0.3em] text-white uppercase">
             PROTOCOL // EARLY ENLISTMENT
           </span>
         </div>
 
-        <h2 className="text-3xl sm:text-5xl font-bold font-display uppercase tracking-tight text-white mb-4">
+        {/* Section Headline */}
+        <h2 className="text-3xl sm:text-5xl md:text-6xl font-black font-display uppercase tracking-tight text-white mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
           THE FIRST MOVE IS YOURS.
         </h2>
 
+        {/* Supporting Copy */}
         <p className="text-sm sm:text-base text-[#888888] max-w-md mx-auto mb-10 leading-relaxed font-normal">
           VEGH is approaching. Be there before the world catches up and the
-          first territories are claimed.
+          first territories are claimed. Register your transmission via our
+          official channel.
         </p>
 
-        {/* State 1: Form Input */}
-        {!isSubmitted ? (
-          <form
-            onSubmit={handleSubmit}
-            className="w-full bg-black border border-white/15 rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl relative"
+        {/* Glass Card Container with Call to Action Button */}
+        <div className="w-full bg-black/70 border border-white/15 rounded-2xl p-8 sm:p-12 backdrop-blur-xl shadow-2xl relative flex flex-col items-center">
+          {/* Subtle Ambient Corner Accents */}
+          <div className="absolute top-3 left-3 w-3 h-3 border-t border-l border-[#00F0FF]/40 pointer-events-none" />
+          <div className="absolute top-3 right-3 w-3 h-3 border-t border-r border-[#00F0FF]/40 pointer-events-none" />
+          <div className="absolute bottom-3 left-3 w-3 h-3 border-b border-l border-[#00F0FF]/40 pointer-events-none" />
+          <div className="absolute bottom-3 right-3 w-3 h-3 border-b border-r border-[#00F0FF]/40 pointer-events-none" />
+
+          {/* Primary Action Button Redirecting to Google Form */}
+          <a
+            href={GOOGLE_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 rounded-xl bg-white text-black font-display font-bold text-xs sm:text-sm tracking-[0.25em] uppercase transition-all duration-300 hover:bg-[#00F0FF] hover:text-black hover:shadow-[0_0_35px_rgba(0,240,255,0.7)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
           >
-            <div className="space-y-4 text-left">
-              <div>
-                <label className="block font-mono text-[11px] text-[#888888] uppercase tracking-wider mb-2">
-                  TRANSMISSION CHANNEL (EMAIL) <span className="text-white">*</span>
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="runner@vegh.life"
-                  required
-                  className="w-full px-4 py-3.5 rounded-xl bg-black border border-white/15 text-white font-mono text-sm placeholder:text-[#888888]/50 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all"
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] text-[#888888] uppercase tracking-wider mb-2">
-                  OPERATIVE HANDLE <span className="text-white/30">(OPTIONAL)</span>
-                </label>
-                <input
-                  type="text"
-                  value={handle}
-                  onChange={(e) => setHandle(e.target.value)}
-                  placeholder="@velocity"
-                  className="w-full px-4 py-3.5 rounded-xl bg-black border border-white/15 text-white font-mono text-sm placeholder:text-[#888888]/50 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all"
-                />
-              </div>
-
-              {errorMsg && (
-                <p className="font-mono text-xs text-white/90 tracking-wider uppercase pt-1">
-                  {errorMsg}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full mt-4 px-6 py-4 rounded-xl bg-white text-black font-mono font-bold text-xs tracking-[0.25em] uppercase transition-all duration-300 hover:bg-neutral-200 active:scale-[0.98] cursor-pointer disabled:opacity-50"
-              >
-                {isLoading ? "SYNCHRONIZING..." : "CLAIM YOUR SIGNAL"}
-              </button>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between font-mono text-[10px] text-[#888888]">
-              <span>SECURE PROTOCOL</span>
-              <span>ZERO SPAM. ONLY THE SIGNAL.</span>
-            </div>
-          </form>
-        ) : (
-          /* State 2: Success Signal Confirmation */
-          <div className="w-full bg-black border border-white/30 rounded-2xl p-8 backdrop-blur-xl shadow-2xl text-center animate-fade-in">
-            <div className="w-12 h-12 rounded-full bg-white/10 border border-white mx-auto flex items-center justify-center mb-4">
-              <span className="text-white text-xl">✓</span>
-            </div>
-
-            <h3 className="text-2xl font-bold font-display uppercase tracking-wide text-white mb-2">
-              SIGNAL RECEIVED.
-            </h3>
-
-            <p className="text-sm text-white font-mono tracking-widest uppercase mb-4">
-              YOU ARE ON THE LIST.
-            </p>
-
-            <p className="text-xs text-[#888888] max-w-sm mx-auto mb-6 leading-relaxed">
-              The future is closer than you think. Keep your telemetry open. We
-              will transmit the launch coordinates when the arena unlocks.
-            </p>
-
-            {/* Operative Token Pass */}
-            <div className="bg-black border border-white/20 rounded-xl p-4 max-w-xs mx-auto mb-6 flex items-center justify-between font-mono">
-              <div className="text-left">
-                <span className="text-[9px] text-[#888888] block uppercase tracking-wider">
-                  SIGNAL ID
-                </span>
-                <span className="text-white text-sm font-bold tracking-widest">
-                  {signalId}
-                </span>
-              </div>
-              <button
-                onClick={handleCopyCode}
-                className="px-3 py-1.5 rounded-lg border border-white/20 text-[10px] uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                {copied ? "COPIED" : "COPY"}
-              </button>
-            </div>
-
-            <button
-              onClick={handleReset}
-              className="font-mono text-[10px] text-[#888888] hover:text-white tracking-widest uppercase underline transition-colors cursor-pointer"
+            <span>REGISTER FOR EARLY ACCESS</span>
+            <svg
+              className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2.5"
             >
-              REGISTER ANOTHER TRANSMISSION
-            </button>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              />
+            </svg>
+          </a>
+
+          {/* Security & Protocol Footer Indicator */}
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 w-full pt-6 border-t border-white/10 font-mono text-[10px] text-[#888888]">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF]" />
+              OFFICIAL GOOGLE FORMS PROTOCOL
+            </span>
+            <span className="text-white/40 tracking-wider">
+              ENCRYPTED // VERIFIED CHANNEL
+            </span>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );
