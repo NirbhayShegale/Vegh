@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import RegisterShatterButton from "./RegisterShatterButton";
 
 // =========================================================================
 // GOOGLE FORM REDIRECT CONFIGURATION
@@ -46,28 +47,8 @@ export default function EarlyAccessForm() {
           <div className="absolute bottom-3 left-3 w-3 h-3 border-b border-l border-[#00F0FF]/40 pointer-events-none" />
           <div className="absolute bottom-3 right-3 w-3 h-3 border-b border-r border-[#00F0FF]/40 pointer-events-none" />
 
-          {/* Primary Action Button Redirecting to Google Form */}
-          <a
-            href={GOOGLE_FORM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 rounded-xl bg-white text-black font-display font-bold text-xs sm:text-sm tracking-[0.25em] uppercase transition-all duration-300 hover:bg-[#00F0FF] hover:text-black hover:shadow-[0_0_35px_rgba(0,240,255,0.7)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-          >
-            <span>REGISTER FOR EARLY ACCESS</span>
-            <svg
-              className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M14 5l7 7m0 0l-7 7m7-7H3"
-              />
-            </svg>
-          </a>
+          {/* Kinetic Shatter & Lightning Action Button */}
+          <RegisterShatterButton formUrl={GOOGLE_FORM_URL} />
 
           {/* Security & Protocol Footer Indicator */}
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 w-full pt-6 border-t border-white/10 font-mono text-[10px] text-[#888888]">
